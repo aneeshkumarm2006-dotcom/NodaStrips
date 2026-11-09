@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { Figtree, Instrument_Serif, STIX_Two_Text } from "next/font/google";
+import { Figtree, Instrument_Serif, Jost, STIX_Two_Text } from "next/font/google";
 import { CartProvider } from "@/components/CartProvider";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { HomeFooter } from "@/components/HomeFooter";
+import { IntroLogo } from "@/components/IntroLogo";
+import { OfferPopup } from "@/components/OfferPopup";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
 /**
@@ -37,6 +41,17 @@ const stix = STIX_Two_Text({
   style: ["normal", "italic"],
   display: "swap",
   preload: false,
+});
+
+/**
+ * Jost — the open stand-in for Futura, which the client asked for in the
+ * third Nov 2026 doc. --font-futura asks for an installed Futura first, so
+ * Macs show the real face and everything else shows Jost.
+ */
+const jost = Jost({
+  variable: "--font-jost",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 /** Figtree stands in for Arrae's Proxima Nova — body, labels, buttons. */
@@ -73,14 +88,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Keeps the smooth in-page scroll for anchors, but lets route changes
       // (the hero CTA now goes to /shop) jump straight to the top.
       data-scroll-behavior="smooth"
-      className={`${instrument.variable} ${figtree.variable} ${stix.variable} h-full antialiased`}
+      className={`${instrument.variable} ${figtree.variable} ${stix.variable} ${jost.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <CurrencyProvider>
           <CartProvider>
             <Header />
             <main className="flex-1">{children}</main>
-            <Footer />
+            {/* The home page has Palmo's game footer; every other page
+                keeps the Arrae one (third Nov 2026 doc) */}
+            <SiteFooter home={<HomeFooter />} rest={<Footer />} />
+            <OfferPopup />
+            <IntroLogo />
           </CartProvider>
         </CurrencyProvider>
       </body>

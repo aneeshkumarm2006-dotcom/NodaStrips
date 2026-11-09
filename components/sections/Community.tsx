@@ -69,8 +69,10 @@ export function Community() {
 
   return (
     // Short at the foot: the journal follows on the same white, and the
-    // two paddings together read as a gap (client, Nov 2026)
-    <section className="bg-bone pb-8 pt-20 lg:pb-10 lg:pt-28" aria-labelledby="community-heading">
+    // two paddings together read as a gap (client, Nov 2026). Short at the
+    // head too, for the same reason with The Right Format above it (third
+    // Nov 2026 doc: "Too much white space between above and community")
+    <section className="bg-bone pb-8 pt-10 lg:pb-10 lg:pt-14" aria-labelledby="community-heading">
       <div className="mx-auto max-w-[1600px] px-5 lg:px-10">
         <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h2
@@ -84,7 +86,11 @@ export function Community() {
               label={COMMUNITY.title.plain}
               className="mr-[0.22em] h-[0.8em] align-[-0.04em]"
             />
-            <em>{COMMUNITY.title.italic}</em>
+            {/* Upright Futura, not the serif italic (third Nov 2026
+                doc: "Change community to non italic Futura") */}
+            <span className="font-futura text-[0.82em] font-medium tracking-[-0.01em]">
+              {COMMUNITY.title.italic}
+            </span>
           </h2>
           <p className="micro text-ink-soft/70">{COMMUNITY.note}</p>
         </Reveal>

@@ -27,15 +27,18 @@ export function Wordmark({
   className = "",
   label = "NODA",
   mark = true,
+  id,
 }: {
   className?: string;
   label?: string;
   /** Show the ™. Off for the name set inline in running text. */
   mark?: boolean;
+  id?: string;
 }) {
   const file = FILES[mark ? "tm" : "plain"];
   return (
     <span
+      id={id}
       role="img"
       aria-label={label}
       className={`inline-block bg-current ${file.aspect} ${className}`}

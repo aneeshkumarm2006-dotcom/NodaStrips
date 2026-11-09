@@ -42,7 +42,7 @@ export function WhyStrips() {
 
   return (
     <section
-      className="bg-[#FFFFFF] py-16 text-ink lg:py-24"
+      className="bg-[#FFFFFF] pb-6 pt-16 text-ink lg:pb-8 lg:pt-24"
       aria-labelledby="why-strips-heading"
     >
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-12 px-5 lg:grid-cols-[1.12fr_1fr] lg:gap-16 lg:px-10">

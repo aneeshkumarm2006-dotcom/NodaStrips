@@ -60,6 +60,15 @@
   /* The one exception: the hero's tagline and headline, in STIX Two
      Text (Nov 2026) */
   --font-hero: var(--font-stix), "STIX Two Text", Georgia, serif;
+  /* Futura (third Nov 2026 doc: "use Futura for the wellness takes a new
+     form", then "Community" and the new home sections). Futura is
+     licensed, so the installed face is asked for first — every Mac has
+     it — and Jost, an open face drawn after Futura, stands in elsewhere.
+     For launch, swap in a licensed Futura PT webfont here. */
+  --font-futura: "Futura", "Futura PT", "futura-pt", var(--font-jost), "Jost", ui-sans-serif, sans-serif;
+
+  /* The home footer's navy, off the client's Palmo screenshot */
+  --color-navy: #0f1c3f;
 
   /* Motion — slow, quiet, deliberate */
   --ease-quiet: cubic-bezier(0.16, 1, 0.3, 1);
@@ -179,6 +188,50 @@ body {
   .link-quiet:hover {
     background-size: 100% 1px;
   }
+}
+
+/* --- Intro: the name full-screen, then into the header ------------ */
+/* The wordmark writes itself in from the left on first paint, before the
+   page has hydrated; IntroLogo then flies it into the header. */
+@keyframes intro-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.04);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+/* If the script never runs, the cover lifts by itself */
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.intro-write {
+  animation: intro-write 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+}
+
+.intro-cover {
+  animation: intro-failsafe 0.4s ease 6s forwards;
+}
+
+/* The header's own wordmark waits under the cover until the flying one
+   lands on it — held by an animation rather than a plain opacity, so it
+   comes back with the failsafe even if the cover is never removed */
+@keyframes intro-hold {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+body:has([data-intro-cover]) #header-wordmark {
+  animation: intro-hold 6.4s linear;
 }
 
 /* --- Screen-reader-only, for chart table views ------------------- */

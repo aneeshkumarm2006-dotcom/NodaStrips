@@ -113,7 +113,8 @@ export function Header() {
 
           {/* Centre — the wordmark */}
           <Link href="/" aria-label="NODA — home" className="justify-self-center">
-            <Wordmark className="h-6 lg:h-[30px]" />
+            {/* IntroLogo flies the full-screen name onto this one */}
+            <Wordmark id="header-wordmark" className="h-6 lg:h-[30px]" />
           </Link>
 
           {/* Right — currency, account, cart */}

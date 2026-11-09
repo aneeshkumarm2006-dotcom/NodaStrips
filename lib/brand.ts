@@ -1158,3 +1158,119 @@ export const SUBSCRIBE_UPSELL = {
   decline: "Take me to my cart",
   inCart: "Subscribe & save up to {pct}%",
 } as const;
+
+/* ----------------------------------------------------------------------
+   Third Nov 2026 doc ("Noda Website (4)"). Everything below is new.     */
+
+/**
+ * Thoughtfully Selected — the section after FlashRelease®, on the layout
+ * and scroll of JoyRush's "Crafted with real functionals"
+ * (drinkjoyrush.com/pages/about). The cards carry JoyRush's own copy as a
+ * stand-in, at the client's request ("Use what this website has in terms
+ * of the cards for the text. We will replace it later once the
+ * formulation is ready") — replace every card before launch.
+ *
+ * `bg`/`fg` are the card's colours, taken from NODA's palette rather than
+ * JoyRush's.
+ */
+export const FORMULATED = {
+  title: ["Thoughtfully selected", "Expertly formulated."],
+  cards: [
+    {
+      heading: "The feel-good amino acid",
+      ingredient: "L-Tyrosine",
+      body: "An amino acid that helps support the feel-good brain chemicals tied to motivation, focus, and a lifted mood.*",
+      bg: "#fd4f42",
+      fg: "#ffffff",
+    },
+    {
+      heading: "Calm without the crash",
+      ingredient: "L-Theanine",
+      body: "Brings a calm, steady energy to the mix, helping you feel relaxed, clear-headed and balanced.*",
+      bg: "#0a4a43",
+      fg: "#ffffff",
+    },
+    {
+      heading: "Ancient energy, modern science",
+      ingredient: "Panax Ginseng",
+      body: "A classic adaptogen that supports sustained energy and helps your body stay cool under pressure.*",
+      bg: "#128a7c",
+      fg: "#ffffff",
+    },
+    {
+      heading: "The essential support system",
+      ingredient: "B Vitamin Blend",
+      body: "A supportive blend of B vitamins that helps power energy, mental clarity, and the body’s natural feel-good functions.*",
+      bg: "#0f1c3f",
+      fg: "#ffffff",
+    },
+    {
+      heading: "Naturally sweet, naturally smart",
+      ingredient: "Monk Fruit",
+      body: "Adds natural sweetness without artificial sweeteners, for a cleaner taste and a smarter kind of sweet.",
+      bg: "#c7e64b",
+      fg: "#0a4a43",
+    },
+    {
+      heading: "Real fruit, real good",
+      ingredient: "Real Fruit Extract",
+      body: "Made with real fruit for a naturally delicious base and a bright, refreshing flavour.",
+      bg: "#e4efeb",
+      fg: "#0a4a43",
+    },
+  ],
+} as const;
+
+/**
+ * Peel the Possibilities — after Thoughtfully Selected, on the look of
+ * drinkzoi.co's "A taste above the rest": huge white capitals over a
+ * slowly moving, blurred colour field. One word per line, as the doc
+ * sets it.
+ */
+export const PEEL = {
+  lines: ["Peel", "The", "Possibilities."],
+} as const;
+
+/**
+ * The home page's footer, on palmo.co.in's: the slicing game across the
+ * whole footer, a line top left, the nav top right, the name huge at the
+ * foot and a pill bar beneath it. Every other page keeps the Arrae
+ * footer above. The game's targets are the formats a strip replaces.
+ */
+export const HOME_FOOTER = {
+  /** Replaces Palmo's "slash activated" line */
+  kicker: "Cut the clutter.",
+  kickerSub: "Make room for something better.",
+  /** Replaces Palmo's "Cold pressed, never concentrated…" */
+  statement: "Not a pill. Not a gummy. A new form of better.",
+  nav: [
+    { label: "Shop", href: "/shop" },
+    { label: "Learn", href: "/science" },
+    { label: "Support", href: "/contact" },
+    { label: "Social", href: "/social" },
+  ],
+  copyright: "Noda 2026. All Rights Reserved",
+  credit: "Made by Davnoot Digital",
+  game: {
+    label:
+      "Mini game: move your pointer, or swipe, across the footer to slice the flying pills, gummies, tablets, bottles and cans.",
+    score: "Score",
+    best: "Best",
+  },
+} as const;
+
+/**
+ * The offer pop-up, on JoyRush's (Nov 2026: "Use the same pop up for the
+ * website after they scroll down a bit", without its "sign up for
+ * exclusive offers…" line). Opens once per visitor. Front end only, like
+ * the footer sign-up — and the 20% is a placeholder offer until confirmed.
+ */
+export const OFFER = {
+  title: "Get 20% off",
+  greeting: "Hey there! We’re glad you’re here.",
+  line: "Get 20% off your first order.",
+  fields: { name: "First name", email: "Your email address" },
+  action: "Get 20% off",
+  done: "You’re in — your code is on its way to your inbox.",
+  close: "Close",
+} as const;

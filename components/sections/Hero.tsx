@@ -13,8 +13,8 @@ import { HERO } from "@/lib/brand";
  *     the client's Nov 2026 typography note (a touch smaller than the
  *     serif it replaces, since STIX sets wider);
  *   · "Wellness takes a new form" — built like Ralf's "BIENVENUE":
- *     serif capitals, open tracking — now in STIX Two Text too (Nov
- *     2026), set smaller to hold the width of the old condensed serif;
+ *     capitals, open tracking — in Futura since the third Nov 2026 doc
+ *     (STIX Two Text before it);
  *   · the button and the line beneath it in Ralf's extended, widely
  *     tracked caps, and "Discover more ↓" in small serif capitals.
  *
@@ -64,9 +64,11 @@ export function Hero({
 
           <h1
             id="hero-heading"
-            // STIX sets far wider than the condensed serif it replaced, so
-            // the size comes down to keep the two lines at the same width
-            className="mt-[clamp(0.9rem,1.6vw,1.6rem)] font-hero text-[clamp(1.95rem,4.1vw,4.25rem)] uppercase leading-[1.02] tracking-[0.02em] [text-shadow:0_2px_30px_rgba(40,24,10,0.22)] sm:tracking-[0.04em]"
+            // Futura (third Nov 2026 doc: "use Futura for the wellness
+            // takes a new form"), at Futura Medium's weight, with the same
+            // open tracking — its round capitals set wide, so it sits a
+            // touch smaller than the STIX it replaces
+            className="mt-[clamp(0.9rem,1.6vw,1.6rem)] font-futura text-[clamp(1.85rem,3.9vw,4rem)] font-medium uppercase leading-[1.06] tracking-[0.03em] [text-shadow:0_2px_30px_rgba(40,24,10,0.22)] sm:tracking-[0.05em]"
             style={headlineFont ? { fontFamily: headlineFont } : undefined}
           >
             {HERO.title[0]}

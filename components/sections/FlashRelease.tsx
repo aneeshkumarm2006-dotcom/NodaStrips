@@ -33,7 +33,9 @@ import { ScrambleLabel, StatCount } from "./FlashMotion";
 export function FlashRelease() {
   return (
     <section
-      className="relative isolate flex min-h-[720px] items-center overflow-hidden px-4 py-16 sm:px-8 lg:py-20"
+      // A full screen of it, edge to edge (third Nov 2026 doc: "Make it
+      // cover the full screen with no white space")
+      className="relative isolate flex min-h-svh items-center overflow-hidden px-4 py-16 sm:px-8 lg:py-12"
       aria-labelledby="flash-heading"
     >
       <div className="absolute inset-0 -z-10">

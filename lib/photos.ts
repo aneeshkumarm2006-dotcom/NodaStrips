@@ -50,6 +50,13 @@ export const PHOTOS: Record<string, Photo | null> = {
     src: "/photos/card-energy.jpg",
     alt: "The amber NODA Energy carton with two translucent strips on a warm beige ground",
   },
+  // Nov 19 2026: the Day & Night Duo, on Shop all — composited from the
+  // two cards above (scripts/compose-duo.py), cartons side by side on the
+  // same ground, as the client's mockup has it
+  "product card — duo": {
+    src: "/photos/card-duo.jpg",
+    alt: "The amber NODA Energy carton and the navy NODA Sleep carton side by side, each with two translucent strips, on a warm beige ground",
+  },
   "the sleep carton at the bedside": {
     src: "/photos/life-sleep.jpg",
     alt: "The NODA Sleep carton on a bedside table beside a glowing lamp",

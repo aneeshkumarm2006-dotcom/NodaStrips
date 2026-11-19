@@ -46,26 +46,23 @@
   --color-oat: #ffffff;
   --color-tan: oklch(0.7324 0.0049 78.29);
 
-  /* Type — two families, as Arrae runs (client: "they have 2 font
-     choices and it looks very cohesive and premium").
-     Arrae sets headings in Cardinal Fruit, a condensed high-contrast
-     serif with a characterful italic, and everything else in Proxima
-     Nova. Neither is open, so: Instrument Serif for the first, Figtree
-     for the second. Every heading is the serif; every label, button,
-     paragraph and price is the sans. Nothing else is loaded. */
-  --font-display: var(--font-instrument), "Instrument Serif", Georgia, serif;
-  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), "Instrument Serif", Georgia, serif;
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  /* The one exception: the hero's tagline and headline, in STIX Two
-     Text (Nov 2026) */
-  --font-hero: var(--font-stix), "STIX Two Text", Georgia, serif;
-  /* Futura (third Nov 2026 doc: "use Futura for the wellness takes a new
-     form", then "Community" and the new home sections). Futura is
-     licensed, so the installed face is asked for first — every Mac has
-     it — and Jost, an open face drawn after Futura, stands in elsewhere.
-     For launch, swap in a licensed Futura PT webfont here. */
-  --font-futura: "Futura", "Futura PT", "futura-pt", var(--font-jost), "Jost", ui-sans-serif, sans-serif;
+  /* Type — vonder.ai's two families, everywhere (Nov 19 2026 doc).
+     Measured off vonder.ai's stylesheets:
+       GT Canon      titles Light 300; hero headline Light 300 italic;
+                     hero supporting line Regular 400
+       Zalando Sans  labels, buttons, captions (caps at 500)
+     GT Canon is licensed (Grilli Type), so it is asked for first and
+     Newsreader stands in until its webfont files are added — see the
+     @font-face note below. Zalando Sans is open and is the real face.
+     The old token names (serif, hero, futura) all point at GT Canon now,
+     so every heading on every page changes with this one block. */
+  --font-canon: "GT Canon", var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-display: var(--font-canon);
+  --font-serif: var(--font-canon);
+  --font-hero: var(--font-canon);
+  --font-futura: var(--font-canon);
+  --font-body: var(--font-zalando), "Zalando Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-zalando), "Zalando Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* The home footer's navy, off the client's Palmo screenshot */
   --color-navy: #0f1c3f;
@@ -73,6 +70,15 @@
   /* Motion — slow, quiet, deliberate */
   --ease-quiet: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* GT Canon, once licensed: put the woff2 files in public/fonts and
+   uncomment. The stack in --font-canon already asks for it first.
+
+@font-face { font-family: "GT Canon"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/GT-Canon-Standard-Light.woff2") format("woff2"); }
+@font-face { font-family: "GT Canon"; font-weight: 300; font-style: italic; font-display: swap; src: url("/fonts/GT-Canon-Standard-Light-Italic.woff2") format("woff2"); }
+@font-face { font-family: "GT Canon"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/GT-Canon-Standard-Regular.woff2") format("woff2"); }
+@font-face { font-family: "GT Canon"; font-weight: 400; font-style: italic; font-display: swap; src: url("/fonts/GT-Canon-Standard-Regular-Italic.woff2") format("woff2"); }
+*/
 
 :root {
   /* Paper-grain overlay used on colour fields and image placeholders */
@@ -104,14 +110,14 @@ body {
 }
 
 @layer components {
-  /* Display type — the serif, set as Arrae sets Cardinal Fruit: regular
-     weight (the face has one), a hair under solid leading, and −0.03em
-     tracking. Emphasis inside a heading is the italic, never bold. */
+  /* Display type — GT Canon Light, upright, as vonder.ai sets its titles
+     (Nov 19 2026 doc). Emphasis inside a heading is the italic, never
+     bold. */
   .display {
     font-family: var(--font-display);
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
@@ -168,6 +174,141 @@ body {
 .reveal[data-shown="true"] {
   opacity: 1;
   transform: none;
+}
+
+/* --- vonder.ai's CTA ---------------------------------------------- */
+/* Measured off vonder.ai (Nov 19 2026 doc): 55px tall, 50px side
+   padding, 10px radius, 11px Zalando Sans caps at 0.05em. The fill is a
+   ::before clipped to a circle; on hover it collapses to a 4px dot just
+   before the label (RollLabel places it), the label steps 8px right, and
+   each word rolls out upward as its copy rolls in from below, staggered.
+   Colours come from three properties, so other surfaces can reuse it:
+     --cta-bg     the fill          --cta-fg   the label on the fill
+     --cta-hover  the label once the fill has gone (and the outline)   */
+.cta-roll {
+  --cta-bg: #ffffff;
+  --cta-fg: var(--color-cocoa);
+  --cta-hover: #ffffff;
+  --blob-x: 50%;
+  position: relative;
+  isolation: isolate;
+  contain: paint;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 55px;
+  padding: 0 50px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--cta-hover);
+  color: var(--cta-fg);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.cta-roll::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--cta-bg);
+  clip-path: circle(128% at var(--blob-x) 50%);
+  transition: clip-path 0.81s cubic-bezier(0.95, 0.07, 0, 1);
+  will-change: clip-path;
+  pointer-events: none;
+}
+
+.cta-roll-text {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  line-height: 1.5;
+  transition: transform 0.96s cubic-bezier(0.5, 0, 0, 1);
+}
+
+.cta-roll-word {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.cta-roll-out,
+.cta-roll-in {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+/* At rest: the incoming copy waits below; on the way back, the words
+   drop out quickly and the originals return after a beat */
+.cta-roll-out {
+  color: var(--cta-fg);
+  transition: transform 0.796s cubic-bezier(0, 0.6, 0.24, 1);
+  transition-delay: calc(0.47s + var(--i, 0) * 34ms);
+}
+
+.cta-roll-in {
+  color: var(--cta-hover);
+  transform: translateY(100%);
+  transition: transform 0.269s cubic-bezier(1, 0, 1, 1);
+  transition-delay: calc(var(--i, 0) * 27ms);
+}
+
+.cta-roll:focus-visible::before,
+.cta-roll:active::before {
+  clip-path: circle(4px at var(--blob-x) 50%);
+}
+
+.cta-roll:focus-visible .cta-roll-text,
+.cta-roll:active .cta-roll-text {
+  transform: translateX(8px);
+}
+
+.cta-roll:focus-visible .cta-roll-out,
+.cta-roll:active .cta-roll-out {
+  transform: translateY(-100%);
+  transition: transform 0.269s cubic-bezier(1, 0, 1, 1);
+  transition-delay: calc(var(--i, 0) * 27ms);
+}
+
+.cta-roll:focus-visible .cta-roll-in,
+.cta-roll:active .cta-roll-in {
+  transform: translateY(0);
+  transition: transform 0.796s cubic-bezier(0, 0.6, 0.24, 1);
+  transition-delay: calc(0.47s + var(--i, 0) * 34ms);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta-roll:hover::before {
+    clip-path: circle(4px at var(--blob-x) 50%);
+  }
+
+  .cta-roll:hover .cta-roll-text {
+    transform: translateX(8px);
+  }
+
+  .cta-roll:hover .cta-roll-out {
+    transform: translateY(-100%);
+    transition: transform 0.269s cubic-bezier(1, 0, 1, 1);
+    transition-delay: calc(var(--i, 0) * 27ms);
+  }
+
+  .cta-roll:hover .cta-roll-in {
+    transform: translateY(0);
+    transition: transform 0.796s cubic-bezier(0, 0.6, 0.24, 1);
+    transition-delay: calc(0.47s + var(--i, 0) * 34ms);
+  }
+}
+
+.cta-roll:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--cta-hover),
+    0 0 0 2px var(--cta-fg),
+    0 0 0 4px var(--cta-hover);
 }
 
 /* --- Underline that draws in, for text links --------------------- */

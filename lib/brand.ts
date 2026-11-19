@@ -66,7 +66,7 @@ export const FALLBACK_USD_PER_CAD = 0.7176;
 export const HERO = {
   tagline: "Not a pill. Not a gummy.",
   title: ["Wellness takes", "a new form"],
-  cta: "Shop our products",
+  cta: "Shop Now",
   eyebrow: "Wellness in a strip",
   more: "Discover more",
 } as const;
@@ -308,8 +308,14 @@ export const BUNDLE = {
 export const FLASH_RELEASE = {
   label: "FlashRelease® Technology",
   title: "Most sleep, energy and focus supplements make you wait. We don’t.",
-  /** The asterisk replaces the ° and its placeholder footnote (Nov 2026) */
-  stat: { label: "Faster absorption for effective support", mark: "*", figure: "10", unit: "x" },
+  /** The asterisk replaces the ° and its placeholder footnote (Nov 2026).
+      Nov 19 2026: 10x became 5x, with an asterisk of its own, and the
+      source set small under the box. */
+  stat: { label: "Faster absorption for effective support", mark: "*", figure: "5", unit: "x", figureMark: "*" },
+  source:
+    "Source: Patel VF, et al. J Controlled Release. 2011;153(2):106-116. Sattar et al. (2014), Oral thin films review.",
+  /** Nov 19 2026: "some sort of a direction to learn/science section" */
+  learnMore: { label: "Learn the science", href: "/science" },
   outer: {
     title: "Outer strip",
     body: "Designed to minimize exposure to stomach acid through oral absorption, while delivering a consistent, precise dose of active ingredients in a fast-dissolving strip.",
@@ -1123,6 +1129,42 @@ export const DUO_PRODUCTS: readonly Product[] = DUO.order.map(
   (slug) => PRODUCTS.find((p) => p.slug === slug)!,
 );
 
+/**
+ * The Day & Night Duo — both strips in one order, a third card on Shop all
+ * (Nov 19 2026 doc: "Add a third product with a discount display… Every
+ * information is the same as displayed in the image"). The wording,
+ * prices and badge are the mockup's, verbatim. It has no page of its own
+ * yet, so the card doesn't link anywhere.
+ */
+export type Bundle = {
+  slug: "duo";
+  title: string;
+  subtitle: string;
+  unit: string;
+  /** Sale price, CAD */
+  price: number;
+  /** The struck-through price, CAD */
+  compareAt: number;
+  badge: string;
+  flavours: readonly { name: string; swatch: string }[];
+  card: string;
+};
+
+export const DAY_NIGHT_DUO: Bundle = {
+  slug: "duo",
+  title: "The Day & Night Duo",
+  subtitle: "Energy & Focus Strips + Sleep Strips",
+  unit: "60 strips · 30 of each",
+  price: 58,
+  compareAt: 68,
+  badge: "Save $10",
+  flavours: DUO.order.map((slug) => PRODUCTS.find((p) => p.slug === slug)!.flavour),
+  card: "product card — duo",
+};
+
+/** Everything on Shop all, in order: Energy, Sleep, then the Duo */
+export const SHOP_ITEMS: readonly (Product | Bundle)[] = [...DUO_PRODUCTS, DAY_NIGHT_DUO];
+
 /* ----------------------------------------------------------------------
    Three Simple Steps — on each product page, after "Science in a strip",
    on Mondays' "Don't Overthink It" layout. The client's wording, verbatim
@@ -1219,16 +1261,6 @@ export const FORMULATED = {
       fg: "#0a4a43",
     },
   ],
-} as const;
-
-/**
- * Peel the Possibilities — after Thoughtfully Selected, on the look of
- * drinkzoi.co's "A taste above the rest": huge white capitals over a
- * slowly moving, blurred colour field. One word per line, as the doc
- * sets it.
- */
-export const PEEL = {
-  lines: ["Peel", "The", "Possibilities."],
 } as const;
 
 /**

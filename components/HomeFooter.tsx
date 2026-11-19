@@ -38,13 +38,13 @@ export function HomeFooter() {
         {/* ------------------------------------------------------- top */}
         <div className="pointer-events-none relative z-20 flex flex-col items-start justify-between gap-8 px-6 md:flex-row md:gap-[4vw] md:px-[3.5vw]">
           <div className="max-w-[34rem] md:w-[34vw]">
-            <p className="font-futura text-[clamp(1rem,1.7vw,1.75rem)] font-medium uppercase leading-none tracking-[0.08em]">
+            <p className="font-futura text-[clamp(1rem,1.7vw,1.75rem)] font-light uppercase leading-none tracking-[0.08em]">
               {F.kicker}
             </p>
             <p className="mt-2 font-futura text-[clamp(0.95rem,1.2vw,1.2rem)] text-white/70">
               {F.kickerSub}
             </p>
-            <p className="mt-[max(1.4vw,1rem)] font-futura text-[clamp(1.4rem,2.5vw,2.4rem)] font-medium leading-[1.1] tracking-[-0.005em]">
+            <p className="mt-[max(1.4vw,1rem)] font-futura text-[clamp(1.4rem,2.5vw,2.4rem)] font-light leading-[1.1] tracking-[-0.005em]">
               {F.statement}
             </p>
           </div>

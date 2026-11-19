@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArtSlot } from "@/components/ArtSlot";
 import { Reveal } from "@/components/Reveal";
 import { FLASH_RELEASE as F } from "@/lib/brand";
@@ -30,7 +31,12 @@ import { ScrambleLabel, StatCount } from "./FlashMotion";
  * ("use their capsule illustration for right now"). It is Seed's artwork
  * and must be replaced with a strip animation before launch.
  */
-export function FlashRelease() {
+export function FlashRelease({
+  learnMore = true,
+}: {
+  /** The link to /science — off on the science page itself */
+  learnMore?: boolean;
+} = {}) {
   return (
     <section
       // A full screen of it, edge to edge (third Nov 2026 doc: "Make it
@@ -77,9 +83,31 @@ export function FlashRelease() {
               <StatCount
                 to={Number(F.stat.figure)}
                 unit={F.stat.unit}
+                mark={F.stat.figureMark}
                 label={`${F.stat.figure}${F.stat.unit} faster`}
               />
             </div>
+
+            {/* The source, small, under the box (Nov 19 2026) */}
+            <p className="mt-3 max-w-[380px] text-[0.6875rem] font-light leading-[1.5] text-white/65">
+              {F.source}
+            </p>
+
+            {/* And the way into the science, for anyone who wants more */}
+            {learnMore && (
+              <Link
+                href={F.learnMore.href}
+                className="group mt-7 inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.08em]"
+              >
+                <span className="link-quiet">{F.learnMore.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </Link>
+            )}
           </div>
 
           {/* ----------------------------------------------- right */}

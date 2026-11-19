@@ -52,7 +52,7 @@ export function ScienceStrip({ product }: { product: Product }) {
         <Reveal className="flex flex-col">
           <h2
             id="science-strip-heading"
-            className="display text-[clamp(3rem,5.6vw,4.375rem)] font-bold uppercase leading-[0.94] tracking-[-0.02em]"
+            className="display text-[clamp(3rem,5.6vw,4.375rem)] uppercase leading-[0.94] tracking-[-0.02em]"
           >
             science
             <br />
@@ -124,7 +124,7 @@ export function ScienceStrip({ product }: { product: Product }) {
                       the foot so it reads as one piece with the photograph */}
                   <div className="flex flex-1 flex-col rounded-b-[10px] bg-[#F5F5F5] p-5">
                     <div className="flex items-start justify-between gap-4">
-                      <h3 className="display text-[2.5rem] font-bold uppercase leading-[0.94] tracking-[-0.02em]">
+                      <h3 className="display text-[2.5rem] uppercase leading-[0.94] tracking-[-0.02em]">
                         {ing.name}
                       </h3>
                       <span className="micro shrink-0 pt-2 tabular-nums text-ink-soft">

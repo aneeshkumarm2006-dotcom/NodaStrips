@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArtSlot } from "@/components/ArtSlot";
 import { Reveal } from "@/components/Reveal";
-import { Wordmark, WithWordmark } from "@/components/Wordmark";
+import { WithWordmark } from "@/components/Wordmark";
 import { COMMUNITY, type CommunityPost } from "@/lib/brand";
 
 /**
@@ -79,18 +79,10 @@ export function Community() {
             id="community-heading"
             className="display text-[clamp(2.5rem,4vw,3.5rem)] text-ink"
           >
-            {/* The wordmark, sized so its ascender meets the top of the
-                serif's capitals */}
-            <Wordmark
-              mark={false}
-              label={COMMUNITY.title.plain}
-              className="mr-[0.22em] h-[0.8em] align-[-0.04em]"
-            />
-            {/* Upright Futura, not the serif italic (third Nov 2026
-                doc: "Change community to non italic Futura") */}
-            <span className="font-futura text-[0.82em] font-medium tracking-[-0.01em]">
-              {COMMUNITY.title.italic}
-            </span>
+            {/* Plain text, not the wordmark — the title only (Nov 19 2026
+                doc: "Change Noda name back to regular text for the title
+                only"). The creator card below keeps the wordmark. */}
+            {COMMUNITY.title.plain} {COMMUNITY.title.italic}
           </h2>
           <p className="micro text-ink-soft/70">{COMMUNITY.note}</p>
         </Reveal>

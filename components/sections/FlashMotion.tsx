@@ -140,15 +140,18 @@ export function ScrambleLabel({ text, className = "" }: { text: string; classNam
 const COUNT_FOR = 2000; // ms
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 
-/** The "↑ 10x" in the note box: the arrow rises, the figure counts up */
+/** The "↑ 5x*" in the note box: the arrow rises, the figure counts up */
 export function StatCount({
   to,
   unit,
+  mark,
   label,
 }: {
   to: number;
   unit: string;
-  /** Read out in place of the moving parts, e.g. "10x faster" */
+  /** A small asterisk after the unit */
+  mark?: string;
+  /** Read out in place of the moving parts, e.g. "5x faster" */
   label: string;
 }) {
   const [n, setN] = useState(0);
@@ -200,6 +203,7 @@ export function StatCount({
           {reduced ? to : n}
         </span>
         {unit}
+        {mark && <sup className="ml-0.5 align-super text-[0.45em] leading-none">{mark}</sup>}
       </span>
     </p>
   );

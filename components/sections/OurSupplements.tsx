@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { useCurrency } from "@/components/CurrencyProvider";
-import { DUO, DUO_PRODUCTS, type Product } from "@/lib/brand";
+import { DUO, DUO_PRODUCTS, type Bundle, type Product } from "@/lib/brand";
 import { getPhoto } from "@/lib/photos";
 
 /**
@@ -63,47 +63,74 @@ export function ProductCard({
   product,
   eager = false,
 }: {
-  product: Product;
+  /** A single product, or a bundle (the Day & Night Duo, on Shop all) */
+  product: Product | Bundle;
   /** Above the fold (the /shop grid) — load the photograph straight away */
   eager?: boolean;
 }) {
   const photo = getPhoto(product.card);
   const { money } = useCurrency();
-  const href = `/shop/${product.slug}`;
+  const bundle = product.slug === "duo" ? (product as Bundle) : null;
+  const flavours = bundle ? bundle.flavours : [(product as Product).flavour];
+  // A bundle has no page of its own yet, so its card doesn't link
+  const href = bundle ? null : `/shop/${product.slug}`;
+
+  const media = (
+    <>
+      {photo && (
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          loading={eager ? "eager" : undefined}
+          sizes="(max-width: 640px) 100vw, 460px"
+          className="object-cover transition-transform duration-[1200ms] [transition-timing-function:var(--ease-quiet)] group-hover:scale-[1.035]"
+        />
+      )}
+      {/* Arrae's fade: clear for three quarters, white at the foot */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(rgba(255,255,255,0) 0%, rgba(255,255,255,0) 62%, #FFFFFF 100%)",
+        }}
+      />
+    </>
+  );
 
   return (
     <article className="group relative aspect-[438/547] overflow-hidden rounded-[8px] bg-tan text-cocoa">
-      <Link href={href} className="absolute inset-0" aria-label={product.title}>
-        {photo && (
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            loading={eager ? "eager" : undefined}
-            sizes="(max-width: 640px) 100vw, 460px"
-            className="object-cover transition-transform duration-[1200ms] [transition-timing-function:var(--ease-quiet)] group-hover:scale-[1.035]"
-          />
-        )}
-        {/* Arrae's fade: clear for three quarters, white at the foot */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(rgba(255,255,255,0) 0%, rgba(255,255,255,0) 62%, #FFFFFF 100%)",
-          }}
-        />
-      </Link>
+      {href ? (
+        <Link href={href} className="absolute inset-0" aria-label={product.title}>
+          {media}
+        </Link>
+      ) : (
+        <div className="absolute inset-0">{media}</div>
+      )}
+
+      {/* The discount, top right — in the hero's Shop Now colours, white
+          with the cocoa label (Nov 19 2026: "For Save $10 use the same
+          button colour as the shop now button") */}
+      {bundle && (
+        <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-white px-4 py-1.5 font-sans text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-cocoa shadow-[0_1px_8px_rgba(40,24,10,0.08)]">
+          {bundle.badge}
+        </span>
+      )}
 
       {/* Content, over the fade */}
       <div className="pointer-events-none absolute inset-x-1 bottom-1 rounded-[4px] px-3 pb-5 pt-3">
         <span className="inline-flex items-center gap-2 rounded-full bg-white/90 py-1 pl-1.5 pr-3 text-[0.9375rem] font-normal">
-          <span
-            aria-hidden="true"
-            className="h-5 w-5 rounded-full"
-            style={{ background: product.flavour.swatch }}
-          />
-          {product.flavour.name}
+          <span aria-hidden="true" className="flex">
+            {flavours.map((f, i) => (
+              <span
+                key={f.name}
+                className={`h-5 w-5 rounded-full ${i > 0 ? "ml-1" : ""}`}
+                style={{ background: f.swatch }}
+              />
+            ))}
+          </span>
+          {flavours.map((f) => f.name).join(" + ")}
         </span>
 
         <h3 className="mt-4 text-base font-semibold uppercase leading-[1.06] tracking-[0.84px]">
@@ -117,7 +144,18 @@ export function ProductCard({
           <span className="text-[0.8125rem] uppercase tracking-[0.06em] text-cocoa/60">
             {product.unit}
           </span>
-          <span className="text-cocoa tabular-nums">{money(product.price, { cents: true })}</span>
+          <span className="flex items-baseline gap-3">
+            {bundle && (
+              <s className="text-cocoa/45">
+                <span className="sr-only">Was </span>
+                {money(bundle.compareAt, { cents: true })}
+              </s>
+            )}
+            <span className="text-cocoa">
+              {bundle && <span className="sr-only">Now </span>}
+              {money(product.price, { cents: true })}
+            </span>
+          </span>
         </div>
       </div>
     </article>

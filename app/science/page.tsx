@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { Reveal } from "@/components/Reveal";
 import { Compare } from "@/components/sections/Compare";
 import { FlashRelease } from "@/components/sections/FlashRelease";
+import { Formulated } from "@/components/sections/Formulated";
+import { WhyStrips } from "@/components/sections/WhyStrips";
 import { STEPS } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -71,7 +73,15 @@ export default function SciencePage() {
         </div>
       </section>
 
-      <FlashRelease />
+      {/* No link on to /science here — this is /science */}
+      <FlashRelease learnMore={false} />
+
+      {/* Moved from the main page (Nov 19 2026: "Move below 2 section to
+          learn/science part instead. I will give the orders later. So,
+          you can put it randomly for right now"). The order is provisional. */}
+      <Formulated />
+      <WhyStrips />
+
       <Compare />
 
       {/* Evidence — the honest bit */}

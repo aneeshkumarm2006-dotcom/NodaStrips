@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Instrument_Serif, Jost, STIX_Two_Text } from "next/font/google";
+import { Newsreader, Zalando_Sans } from "next/font/google";
 import { CartProvider } from "@/components/CartProvider";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { Footer } from "@/components/Footer";
@@ -11,54 +11,37 @@ import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
 /**
- * Two families, the way Arrae runs theirs — a serif for every heading and
- * one sans for everything else (client, Nov 2026: "let's use consistent
- * font choices… they have 2 font choices and it looks very cohesive and
- * premium").
+ * vonder.ai's two families, on every page (Nov 19 2026 doc: "Use this
+ * website's font choice across all of the pages"). Read off vonder.ai's
+ * own stylesheets rather than taken on trust:
  *
- * Instrument Serif stands in for Arrae's Cardinal Fruit: condensed, high
- * contrast, one weight, with an italic that does the emphasis.
+ *   GT Canon     every title (Light 300), the hero headline (Light 300
+ *                italic) and the hero's supporting line (Regular 400)
+ *   Zalando Sans labels, buttons, captions — vonder's caps are 500
+ *
+ * Zalando Sans is open, so it is the real face. GT Canon is Grilli Type's
+ * and has to be licensed for the web: until its files are in
+ * public/fonts (see the @font-face note in globals.css), Newsreader — an
+ * open serif with the same light weight, true italics and optical sizes —
+ * stands in, and the stack asks for GT Canon first.
  */
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: "400",
+  // Variable, with optical sizes: display cuts at headline sizes, text
+  // cuts in paragraphs, as GT Canon's L and M do
   style: ["normal", "italic"],
+  axes: ["opsz"],
   display: "swap",
 });
 
-/**
- * STIX Two Text, for the hero's type only — the tagline (client, Nov
- * 2026: "can you try stix two text font for the hero image's tagline"),
- * then the headline as well. Upright for the headline, italic for the
- * tagline; not
- * preloaded, as it is a single line.
- */
-const stix = STIX_Two_Text({
-  variable: "--font-stix",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-  preload: false,
-});
-
-/**
- * Jost — the open stand-in for Futura, which the client asked for in the
- * third Nov 2026 doc. --font-futura asks for an installed Futura first, so
- * Macs show the real face and everything else shows Jost.
- */
-const jost = Jost({
-  variable: "--font-jost",
+const zalando = Zalando_Sans({
+  variable: "--font-zalando",
   subsets: ["latin"],
   display: "swap",
-});
-
-/** Figtree stands in for Arrae's Proxima Nova — body, labels, buttons. */
-const figtree = Figtree({
-  variable: "--font-figtree",
-  subsets: ["latin"],
-  display: "swap",
+  // Too new for next/font's fallback metrics; the system sans stands in
+  // for the moment it loads
+  adjustFontFallback: false,
 });
 
 /**
@@ -88,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Keeps the smooth in-page scroll for anchors, but lets route changes
       // (the hero CTA now goes to /shop) jump straight to the top.
       data-scroll-behavior="smooth"
-      className={`${instrument.variable} ${figtree.variable} ${stix.variable} ${jost.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${zalando.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <CurrencyProvider>

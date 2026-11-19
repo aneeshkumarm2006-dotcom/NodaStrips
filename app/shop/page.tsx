@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/Reveal";
 import { ProductCard } from "@/components/sections/OurSupplements";
-import { DUO_PRODUCTS } from "@/lib/brand";
+import { SHOP_ITEMS } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Shop all — NODA",
   description:
-    "Sleep, and Energy & Focus — fast-dissolving vegan oral strips. No water, no pills, nothing to swallow.",
+    "Sleep, Energy & Focus, and the Day & Night Duo — fast-dissolving vegan oral strips. No water, no pills, nothing to swallow.",
 };
 
 /**
- * Shop all — its own page, which the hero's "Shop our products" opens
+ * Shop all — its own page, which the hero's "Shop Now" opens
  * (client, Nov 2026: "like sipmondays.com/collections/all").
  *
  * Nov 2026, second round: the whole product, price included, has to show
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  * share one row with the item count, and the grid starts straight under
  * them. The cards are capped so that, on a laptop screen, the full card
  * — title, subtitle and price — sits above the fold. Energy first, then
- * Sleep, as on the main page.
+ * Sleep, as on the main page, then the Day & Night Duo (Nov 19 2026).
  */
 export default function ShopPage() {
   return (
@@ -37,7 +37,7 @@ export default function ShopPage() {
               Fast-dissolving vegan strips — no water, no pills, nothing to swallow.
             </p>
           </div>
-          <p className="micro text-ink-soft">{DUO_PRODUCTS.length} items</p>
+          <p className="micro text-ink-soft">{SHOP_ITEMS.length} items</p>
         </Reveal>
 
         {/* Three columns, each a third of the row or — on a short screen —
@@ -45,7 +45,7 @@ export default function ShopPage() {
             under the header and the title row, and the price never falls
             below the fold. The cards stay side by side either way. */}
         <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,min(calc((100%_-_2.5rem)/3),calc((100svh_-_15rem)*438/547))))]">
-          {DUO_PRODUCTS.map((product, i) => (
+          {SHOP_ITEMS.map((product, i) => (
             <Reveal as="li" key={product.slug} delay={i * 120}>
               <ProductCard product={product} eager />
             </Reveal>

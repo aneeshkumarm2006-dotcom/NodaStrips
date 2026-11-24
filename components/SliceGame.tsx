@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HOME_FOOTER } from "@/lib/brand";
+import { Emphasised } from "./Emphasised";
 import { useReducedMotion } from "./sections/FlashMotion";
+import { SubscribeForm } from "./SubscribeForm";
 
 /**
  * The home footer's slicing game, after palmo.co.in's fruit game (third
@@ -23,6 +25,14 @@ import { useReducedMotion } from "./sections/FlashMotion";
  * The loop only runs while the footer is on screen; reduced motion leaves
  * the game out altogether.
  *
+ * Nov 23 2026 doc:
+ *   · as the game comes into view, "Discount slash activated / Swipe to
+ *     slice" fills the board for a moment, as Palmo's "Slash activated";
+ *   · bombs, as Palmo's — slicing one ends the round (a bomb that falls
+ *     away uncut costs nothing);
+ *   · reach 100 and the game stops for a sign-up form with the bigger
+ *     discount, 15% off.
+ *
  * Phones keep vertical swipes for scrolling (touch-action: pan-y), so a
  * sideways swipe slices and an upward one still scrolls the page back.
  */
@@ -41,6 +51,7 @@ type Thing = {
   box: number;
   /** Hit radius, px */
   r: number;
+  bomb?: boolean;
 };
 
 type Half = Omit<Thing, "r"> & {
@@ -62,6 +73,10 @@ const MIN_SPEED = 260;
 const TRAIL_MS = 140;
 /** Sprite resolution — the largest an object is drawn, before DPR */
 const SPRITE_PX = 150;
+/** Share of throws that are bombs, after the first wave */
+const BOMB_CHANCE = 0.14;
+/** How long the banner holds, ms */
+const BANNER_MS = 2200;
 
 export function SliceGame() {
   const reduced = useReducedMotion();
@@ -70,6 +85,11 @@ export function SliceGame() {
   const [lives, setLives] = useState(LIVES);
   const [best, setBest] = useState(0);
   const [over, setOver] = useState(false);
+  const [boom, setBoom] = useState(false);
+  const [banner, setBanner] = useState(false);
+  const [won, setWon] = useState(false);
+  /** Set by the loop: starts a fresh round after the win form closes */
+  const restart = useRef<() => void>(() => {});
 
   useEffect(() => {
     const cv = canvas.current;
@@ -79,6 +99,7 @@ export function SliceGame() {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const sprites = makeSprites(dpr);
+    const bombSprite = makeBomb(dpr);
 
     let W = 0;
     let H = 0;
@@ -107,6 +128,10 @@ export function SliceGame() {
     let left = LIVES;
     let armed = false; // lives only count once the visitor is playing
     let topScore = 0;
+    let waves = 0;
+    let flash = 0; // the bomb's white-out, s left
+    let frozen = false; // the win form is open
+    const timers: number[] = [];
 
     /* ------------------------------------------------------- input */
 
@@ -134,8 +159,9 @@ export function SliceGame() {
 
     const g = () => H * 1.25; // gravity, px/s²
 
-    const spawn = () => {
-      const sprite = sprites[Math.floor(Math.random() * sprites.length)];
+    const spawn = (bomb = false) => {
+      if (frozen) return;
+      const sprite = bomb ? bombSprite : sprites[Math.floor(Math.random() * sprites.length)];
       const base = Math.min(140, Math.max(72, W * 0.07));
       const box = base * (0.85 + Math.random() * 0.3);
       const x = W * (0.1 + Math.random() * 0.8);
@@ -155,10 +181,35 @@ export function SliceGame() {
         vr: (Math.random() - 0.5) * 5,
         box,
         r: box * 0.42,
+        bomb,
       });
     };
 
+    const explode = (t: Thing) => {
+      flash = 0.35;
+      const cols = ["#ffb000", "#fd4f42", "#ffe9a8", "#2a2a2e"];
+      for (let i = 0; i < 40; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 120 + Math.random() * 520;
+        const life = 0.5 + Math.random() * 0.7;
+        bits.push({
+          x: t.x,
+          y: t.y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 160,
+          r: 2 + Math.random() * 4,
+          c: cols[i % cols.length],
+          life,
+          max: life,
+        });
+      }
+      setBoom(true);
+      timers.push(window.setTimeout(() => setBoom(false), 1600));
+      endRound();
+    };
+
     const cut = (t: Thing, angle: number) => {
+      if (t.bomb) return explode(t);
       const nx = Math.cos(angle + Math.PI / 2);
       const ny = Math.sin(angle + Math.PI / 2);
       const push = 70 + Math.random() * 60;
@@ -194,22 +245,51 @@ export function SliceGame() {
       points += 1;
       armed = true;
       setScore(points);
+      if (points >= HOME_FOOTER.game.winAt) win();
     };
 
-    const lose = () => {
-      left -= 1;
-      setLives(left);
-      if (left > 0) return;
-      // Round over: keep the best, start again
-      topScore = Math.max(topScore, points);
-      setBest(topScore);
-      setOver(true);
-      window.setTimeout(() => setOver(false), 1800);
+    const reset = () => {
       points = 0;
       left = LIVES;
       armed = false;
       setScore(0);
       setLives(LIVES);
+    };
+
+    // Round over: keep the best, start again
+    const endRound = () => {
+      topScore = Math.max(topScore, points);
+      setBest(topScore);
+      setOver(true);
+      timers.push(window.setTimeout(() => setOver(false), 1800));
+      // Whatever was still in the air goes, so a new round starts clean
+      things.length = 0;
+      reset();
+    };
+
+    const lose = () => {
+      left -= 1;
+      setLives(left);
+      if (left <= 0) endRound();
+    };
+
+    // The bigger discount: stop the throws and open the form
+    const win = () => {
+      frozen = true;
+      topScore = Math.max(topScore, points);
+      setBest(topScore);
+      things.length = 0;
+      trail.length = 0;
+      checked = 0;
+      setWon(true);
+    };
+
+    restart.current = () => {
+      frozen = false;
+      nextWave = clock + 0.6;
+      waves = 0;
+      reset();
+      setWon(false);
     };
 
     /** Shortest distance from (px,py) to the segment a→b */
@@ -223,10 +303,14 @@ export function SliceGame() {
 
     const step = (dt: number) => {
       clock += dt;
-      if (clock >= nextWave) {
+      if (flash > 0) flash -= dt;
+      if (!frozen && clock >= nextWave) {
         const n = 1 + Math.floor(Math.random() * (W < 640 ? 2 : 3));
-        for (let i = 0; i < n; i++) window.setTimeout(spawn, i * 140);
+        // At most one bomb a wave, and never in the first
+        const bombAt = waves > 0 && Math.random() < BOMB_CHANCE * n ? Math.floor(Math.random() * n) : -1;
+        for (let i = 0; i < n; i++) timers.push(window.setTimeout(() => spawn(i === bombAt), i * 140));
         nextWave = clock + 1.1 + Math.random() * 0.8;
+        waves++;
       }
 
       const grav = g();
@@ -257,8 +341,10 @@ export function SliceGame() {
         const speed = Math.hypot(b.x - a.x, b.y - a.y) / span;
         if (speed < MIN_SPEED) continue;
         const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        // A bomb or the win can clear the board mid-stroke
         for (let j = things.length - 1; j >= 0; j--) {
           const t = things[j];
+          if (!t) continue;
           if (toSegment(t.x, t.y, a, b) <= t.r) {
             things.splice(j, 1);
             cut(t, angle);
@@ -272,7 +358,8 @@ export function SliceGame() {
         const t = things[j];
         if (t.vy > 0 && t.y > H + t.box) {
           things.splice(j, 1);
-          if (armed) lose();
+          // A bomb left alone is the right call
+          if (armed && !t.bomb) lose();
         }
       }
       for (let j = halves.length - 1; j >= 0; j--) {
@@ -328,6 +415,12 @@ export function SliceGame() {
       }
       ctx.globalAlpha = 1;
 
+      // The bomb's flash
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(255,236,200,${0.55 * (flash / 0.35)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
       // The blade — a white stroke that tapers away behind the pointer
       if (trail.length > 1) {
         const now = performance.now();
@@ -375,6 +468,19 @@ export function SliceGame() {
     // Only while the footer is showing
     const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause()));
     io.observe(zone);
+
+    // "Discount slash activated", each time the game comes into view
+    let bannerTimer = 0;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || frozen) return;
+        setBanner(true);
+        window.clearTimeout(bannerTimer);
+        bannerTimer = window.setTimeout(() => setBanner(false), BANNER_MS);
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(zone);
     const ro = new ResizeObserver(fit);
     ro.observe(cv);
     window.addEventListener("scroll", measure, { passive: true });
@@ -382,6 +488,9 @@ export function SliceGame() {
     return () => {
       pause();
       io.disconnect();
+      seen.disconnect();
+      window.clearTimeout(bannerTimer);
+      timers.forEach((t) => window.clearTimeout(t));
       ro.disconnect();
       window.removeEventListener("scroll", measure);
       cv.removeEventListener("pointermove", onMove);
@@ -402,6 +511,62 @@ export function SliceGame() {
         aria-label={HOME_FOOTER.game.label}
         className="absolute inset-0 z-10 h-full w-full cursor-crosshair [touch-action:pan-y]"
       />
+
+      {/* Palmo's "Slash activated", over the board for a moment */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[25] flex flex-col items-center justify-center bg-navy/55 text-center transition-opacity duration-700 [transition-timing-function:var(--ease-quiet)]"
+        style={{ opacity: banner ? 1 : 0 }}
+      >
+        <p
+          className="px-6 font-futura text-[clamp(2.25rem,7vw,7rem)] font-light uppercase leading-[0.95] tracking-[-0.01em] text-gilt transition-transform duration-700 [transition-timing-function:var(--ease-quiet)]"
+          style={{ transform: banner ? "none" : "scale(0.96)" }}
+        >
+          {HOME_FOOTER.game.banner}
+        </p>
+        <p className="caps-wide mt-6 text-xs tracking-[0.4em] text-white/80 md:text-sm">
+          {HOME_FOOTER.game.bannerSub}
+        </p>
+      </div>
+
+      {/* A sliced bomb */}
+      <p
+        aria-live="assertive"
+        className="pointer-events-none absolute inset-x-0 top-1/2 z-[25] -translate-y-1/2 text-center font-futura text-[clamp(1.75rem,4vw,3.5rem)] font-light text-white transition-opacity duration-300"
+        style={{ opacity: boom ? 1 : 0 }}
+      >
+        {boom ? HOME_FOOTER.game.boom : ""}
+      </p>
+
+      {/* 100 reached: the bigger discount */}
+      {won && (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="game-win-heading"
+          className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-navy/80 px-4 py-8 backdrop-blur-md"
+        >
+          <div className="flex w-full max-w-[29rem] flex-col">
+            <h2
+              id="game-win-heading"
+              className="display text-[clamp(2rem,3.4vw,2.75rem)] leading-[1] text-white"
+            >
+              <Emphasised text={HOME_FOOTER.game.win.title} />
+            </h2>
+            <p className="mt-3 text-[0.9375rem] font-light text-white/80">
+              {HOME_FOOTER.game.win.body}
+            </p>
+            <SubscribeForm className="mt-6 w-full" />
+            <button
+              type="button"
+              onClick={() => restart.current()}
+              className="caps-wide mt-6 self-start text-xs tracking-[0.2em] text-white/75 underline-offset-4 hover:text-white hover:underline"
+            >
+              {HOME_FOOTER.game.win.again}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Score and lives, as Palmo's pill — bottom right, or on phones
           just above the name, clear of it */}
@@ -467,6 +632,57 @@ function makeSprites(dpr: number): Sprite[] {
     const crumb = draw(c, SPRITE_PX * 0.8);
     return { img, crumb };
   });
+}
+
+/** Palmo-style bomb: a round black shell, a cap, a fuse and its spark */
+function makeBomb(dpr: number): Sprite {
+  const img = document.createElement("canvas");
+  img.width = img.height = Math.round(SPRITE_PX * dpr);
+  const c = img.getContext("2d")!;
+  c.scale(dpr, dpr);
+  c.translate(SPRITE_PX / 2, SPRITE_PX / 2);
+  const s = SPRITE_PX * 0.8;
+  const R = s * 0.34;
+  const cy = s * 0.08;
+  // Shell
+  const g = c.createRadialGradient(-R * 0.35, cy - R * 0.4, R * 0.1, 0, cy, R);
+  g.addColorStop(0, "#5a5a63");
+  g.addColorStop(0.45, "#26262b");
+  g.addColorStop(1, "#0b0b0d");
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(0, cy, R, 0, Math.PI * 2);
+  c.fill();
+  // Cap
+  c.fillStyle = "#3b3b42";
+  c.beginPath();
+  c.roundRect(-R * 0.28, cy - R - R * 0.22, R * 0.56, R * 0.3, 3);
+  c.fill();
+  // Fuse
+  c.strokeStyle = "#c9a56b";
+  c.lineWidth = 3;
+  c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(0, cy - R - R * 0.2);
+  c.quadraticCurveTo(R * 0.25, cy - R * 1.6, R * 0.6, cy - R * 1.55);
+  c.stroke();
+  // Spark
+  const sx = R * 0.62;
+  const sy = cy - R * 1.56;
+  const sp = c.createRadialGradient(sx, sy, 0, sx, sy, R * 0.35);
+  sp.addColorStop(0, "#fff6d0");
+  sp.addColorStop(0.35, "#ffb000");
+  sp.addColorStop(1, "rgba(253,79,66,0)");
+  c.fillStyle = sp;
+  c.beginPath();
+  c.arc(sx, sy, R * 0.35, 0, Math.PI * 2);
+  c.fill();
+  // Shine
+  c.fillStyle = "rgba(255,255,255,0.22)";
+  c.beginPath();
+  c.ellipse(-R * 0.38, cy - R * 0.38, R * 0.2, R * 0.12, -0.7, 0, Math.PI * 2);
+  c.fill();
+  return { img, crumb: "#2a2a2e" };
 }
 
 function shade(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, a = 0.18) {

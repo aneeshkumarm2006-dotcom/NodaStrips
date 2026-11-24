@@ -66,6 +66,8 @@
 
   /* The home footer's navy, off the client's Palmo screenshot */
   --color-navy: #0f1c3f;
+  /* A light gold for emphasis on dark grounds (Nov 23 2026, "We don't.") */
+  --color-gilt: #e8c98a;
 
   /* Motion — slow, quiet, deliberate */
   --ease-quiet: cubic-bezier(0.16, 1, 0.3, 1);
@@ -176,6 +178,53 @@ body {
   transform: none;
 }
 
+/* --- FlashRelease: "We don't." ---------------------------------- */
+/* Nov 23 2026 doc: "Can we have some emphasis on what we don't? Maybe
+   through an animation or different colour? Or both?" Both: once the
+   card has risen into view, the words rise out of a mask and warm from
+   cream to gilt, then a gilt rule draws itself in beneath them. */
+.flash-emph {
+  position: relative;
+  /* Back down onto the line's baseline: the mask's bottom padding
+     otherwise lifts the words by the same 0.08em */
+  top: 0.08em;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+
+.flash-emph-word {
+  display: inline-block;
+  transform: translateY(105%);
+  color: inherit;
+  transition:
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s,
+    color 0.8s var(--ease-quiet) 1.05s;
+}
+
+.flash-emph::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-gilt);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.25s;
+}
+
+.reveal[data-shown="true"] .flash-emph-word {
+  transform: none;
+  color: var(--color-gilt);
+}
+
+.reveal[data-shown="true"] .flash-emph::after {
+  transform: scaleX(1);
+}
+
 /* --- vonder.ai's CTA ---------------------------------------------- */
 /* Measured off vonder.ai (Nov 19 2026 doc): 55px tall, 50px side
    padding, 10px radius, 11px Zalando Sans caps at 0.05em. The fill is a
@@ -208,6 +257,14 @@ body {
   text-transform: uppercase;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* The same button on a light ground — the Journal's View All (Nov 23
+   2026: "have the same formatting as the first main page button type") */
+.cta-roll-dark {
+  --cta-bg: var(--color-cocoa);
+  --cta-fg: #ffffff;
+  --cta-hover: var(--color-cocoa);
 }
 
 .cta-roll::before {
@@ -331,50 +388,6 @@ body {
   }
 }
 
-/* --- Intro: the name full-screen, then into the header ------------ */
-/* The wordmark writes itself in from the left on first paint, before the
-   page has hydrated; IntroLogo then flies it into the header. */
-@keyframes intro-write {
-  from {
-    clip-path: inset(0 100% 0 0);
-    transform: scale(1.04);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    transform: scale(1);
-  }
-}
-
-/* If the script never runs, the cover lifts by itself */
-@keyframes intro-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-.intro-write {
-  animation: intro-write 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
-}
-
-.intro-cover {
-  animation: intro-failsafe 0.4s ease 6s forwards;
-}
-
-/* The header's own wordmark waits under the cover until the flying one
-   lands on it — held by an animation rather than a plain opacity, so it
-   comes back with the failsafe even if the cover is never removed */
-@keyframes intro-hold {
-  from,
-  to {
-    opacity: 0;
-  }
-}
-
-body:has([data-intro-cover]) #header-wordmark {
-  animation: intro-hold 6.4s linear;
-}
-
 /* --- Screen-reader-only, for chart table views ------------------- */
 .sr-only {
   position: absolute;
@@ -397,6 +410,15 @@ body:has([data-intro-cover]) #header-wordmark {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .flash-emph-word {
+    transform: none;
+    color: var(--color-gilt);
+  }
+
+  .flash-emph::after {
+    transform: none;
   }
 
   *,

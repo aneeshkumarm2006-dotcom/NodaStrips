@@ -75,7 +75,6 @@ export const LANGUAGES = [
   { code: "EN", country: "Canada", flag: "🇨🇦" },
   { code: "FR", country: "Canada — Français", flag: "🇨🇦" },
   { code: "EN", country: "United States", flag: "🇺🇸" },
-  { code: "EN", country: "United Kingdom", flag: "🇬🇧" },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number];
@@ -307,7 +306,11 @@ export const BUNDLE = {
 
 export const FLASH_RELEASE = {
   label: "FlashRelease® Technology",
-  title: "Most sleep, energy and focus supplements make you wait. We don’t.",
+  /** Nov 23 2026: was "Most sleep, energy and focus supplements make you
+      wait. We don’t." — and "some emphasis on what we don't", in colour
+      and with an animation (see .flash-emph) */
+  title: "Some supplements make you wait.",
+  titleEmphasis: "We don’t.",
   /** The asterisk replaces the ° and its placeholder footnote (Nov 2026).
       Nov 19 2026: 10x became 5x, with an asterisk of its own, and the
       source set small under the box. */
@@ -631,13 +634,14 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: "Instagram", href: "/social" },
       { label: "TikTok", href: "/social" },
-      { label: "LinkedIn", href: "/social" },
     ],
   },
 ] as const;
 
-export const FOOTER_STATEMENT =
-  "Vegan oral strips for sleep, and for energy & focus, made for people who would rather not swallow anything. Canada, since 2026.";
+/** The line at the foot of every page (Nov 23 2026, the client's wording,
+    replacing the "Placeholder site…" note) */
+export const FOOTER_DISCLAIMER =
+  "*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease.";
 
 /**
  * The sign-up, replacing "First access" — "sign up & get a mystery
@@ -649,8 +653,11 @@ export const FOOTER_STATEMENT =
  */
 export const SIGNUP = {
   /** Words marked with ** are set in the italic */
-  title: "Sign up & get a **mystery** discount.",
-  body: "Enter your email and phone number to get your mystery code.",
+  /** Nov 23 2026: was "Sign up & get a mystery discount." */
+  title: "Join Noda & get **$10 off** your first order.",
+  body: "Enter your email and phone number to get your code.",
+  /** Under the sign-up on the home page, pointing down to the game */
+  more: "Or a chance to win a bigger discount",
   fields: { name: "First Name", email: "Email Address", phone: "Phone Number" },
   action: "Subscribe",
   done: "Thank you — your code is on its way.",
@@ -1275,12 +1282,6 @@ export const HOME_FOOTER = {
   kickerSub: "Make room for something better.",
   /** Replaces Palmo's "Cold pressed, never concentrated…" */
   statement: "Not a pill. Not a gummy. A new form of better.",
-  nav: [
-    { label: "Shop", href: "/shop" },
-    { label: "Learn", href: "/science" },
-    { label: "Support", href: "/contact" },
-    { label: "Social", href: "/social" },
-  ],
   copyright: "Noda 2026. All Rights Reserved",
   credit: "Made by Davnoot Digital",
   game: {
@@ -1288,7 +1289,39 @@ export const HOME_FOOTER = {
       "Mini game: move your pointer, or swipe, across the footer to slice the flying pills, gummies, tablets, bottles and cans.",
     score: "Score",
     best: "Best",
+    /** Palmo's "Slash activated / Swipe to slice", shown as the game
+        comes into view (Nov 23 2026) */
+    banner: "Discount slash activated",
+    bannerSub: "Swipe to slice",
+    /** Slicing a bomb ends the round (Nov 23 2026) */
+    boom: "Boom. Round over.",
+    /** Reach this and the sign-up opens with the bigger discount */
+    winAt: 100,
+    win: {
+      /** Words marked with ** are set in the italic */
+      title: "You’ve won **15% off**.",
+      body: "Leave your details and we’ll send your 15% code.",
+      again: "Keep playing",
+    },
   },
+} as const;
+
+/** The cart drawer, on Cymbiotika's (Nov 23 2026) — see CartDrawer */
+export const CART_DRAWER = {
+  title: "Your Cart",
+  close: "Close cart",
+  empty: "Nothing in your cart yet",
+  emptyLine: "Explore our fast-dissolving strips.",
+  products: "Our strips",
+  showProduct: "Show",
+  from: "From",
+  prev: "Previous product",
+  next: "Next product",
+  shopAll: "Shop All",
+  remove: "Remove",
+  subtotal: "Subtotal",
+  shipping: "Shipping calculated at checkout.",
+  viewCart: "View cart",
 } as const;
 
 /**

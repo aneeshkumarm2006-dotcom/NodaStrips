@@ -27,6 +27,12 @@ import { ScrambleLabel, StatCount } from "./FlashMotion";
  * figure" footnote is gone. On scroll the label decodes itself and the
  * stat counts up, as Seed's do — see FlashMotion.
  *
+ * Nov 23 2026: the headline is "Some supplements make you wait. We
+ * don't.", with "We don't." in a light gold that rises in and underlines
+ * itself once the card is on screen (.flash-emph in globals.css); the
+ * note box steps out by its own padding, so its words start on the same
+ * edge as the headline and the source.
+ *
  * Seed's capsule animation stands in as a placeholder, per the client
  * ("use their capsule illustration for right now"). It is Seed's artwork
  * and must be replaced with a strip animation before launch.
@@ -71,11 +77,15 @@ export function FlashRelease({
               id="flash-heading"
               className="display mt-6 text-[clamp(2.125rem,3.3vw,3rem)]"
             >
-              {F.title}
+              {F.title}{" "}
+              <span className="flash-emph">
+                <span className="flash-emph-word">{F.titleEmphasis}</span>
+              </span>
             </h2>
 
-            {/* The note box */}
-            <div className="mt-6 flex w-full max-w-[380px] items-center justify-between gap-6 rounded-2xl border-[0.8px] border-white/25 p-8">
+            {/* The note box, out by its padding so the words inside line
+                up with the headline above and the source below */}
+            <div className="-ml-6 mt-6 flex w-[calc(100%+1.5rem)] max-w-[404px] items-center justify-between gap-6 rounded-2xl border-[0.8px] border-white/25 p-6 sm:-ml-8 sm:w-[calc(100%+2rem)] sm:max-w-[412px] sm:p-8">
               <p className="max-w-[12rem] text-lg font-[350] leading-[1.3] tracking-[-0.01em]">
                 {F.stat.label}
                 <sup className="ml-0.5 text-[0.6em]">{F.stat.mark}</sup>

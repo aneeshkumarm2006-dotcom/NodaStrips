@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Newsreader, Zalando_Sans } from "next/font/google";
+import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HomeFooter } from "@/components/HomeFooter";
-import { IntroLogo } from "@/components/IntroLogo";
 import { OfferPopup } from "@/components/OfferPopup";
 import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
@@ -78,11 +78,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CartProvider>
             <Header />
             <main className="flex-1">{children}</main>
-            {/* The home page has Palmo's game footer; every other page
-                keeps the Arrae one (third Nov 2026 doc) */}
-            <SiteFooter home={<HomeFooter />} rest={<Footer />} />
+            {/* Every page has the Arrae footer; the home page adds
+                Palmo's game under it (Nov 23 2026: "Bring this to the
+                main page… After the above footer, add the game") */}
+            <SiteFooter
+              home={
+                <>
+                  <Footer game />
+                  <HomeFooter />
+                </>
+              }
+              rest={<Footer />}
+            />
             <OfferPopup />
-            <IntroLogo />
+            <CartDrawer />
           </CartProvider>
         </CurrencyProvider>
       </body>

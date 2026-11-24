@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BRAND, HOME_FOOTER as F } from "@/lib/brand";
 import { SliceGame } from "./SliceGame";
 import { Wordmark } from "./Wordmark";
@@ -23,10 +22,15 @@ import { Wordmark } from "./Wordmark";
  * "CUT THE CLUTTER. / Make room for something better."; the cold-pressed
  * line → "Not a pill. Not a gummy. A new form of better"; the nav is Shop,
  * Learn, Support, Social; the white noda™ file, enlarged; no palm trees.
+ *
+ * Nov 23 2026 doc: it now follows the green sign-up footer, so the
+ * scallops hang off that in its green; the Shop / Learn / Support / Social
+ * links are gone from the game.
  */
 export function HomeFooter() {
   return (
     <div
+      id="discount-game"
       data-slice-zone
       // The slot the fixed footer shows through; clip-path also keeps it
       // from catching pointer events anywhere else on the page
@@ -48,21 +52,6 @@ export function HomeFooter() {
               {F.statement}
             </p>
           </div>
-
-          <nav aria-label="Footer" className="md:pt-[3.2vw]">
-            <ul className="flex flex-wrap gap-x-[max(2vw,1.25rem)] gap-y-2 font-futura text-[clamp(1.15rem,2.1vw,2rem)]">
-              {F.nav.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="link-quiet pointer-events-auto text-white transition-colors duration-300 hover:text-white/75"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
         </div>
 
         {/* ---------------------------------------------------- bottom */}
@@ -87,7 +76,7 @@ export function HomeFooter() {
         className="pointer-events-none absolute inset-x-0 top-0 z-30 flex -translate-y-[calc(100%-2.7vw)] justify-center overflow-hidden"
       >
         {Array.from({ length: 7 }, (_, i) => (
-          <span key={i} className="size-[calc(100vw/5.5)] shrink-0 rounded-full bg-bone" />
+          <span key={i} className="size-[calc(100vw/5.5)] shrink-0 rounded-full bg-brand-deep" />
         ))}
       </div>
     </div>

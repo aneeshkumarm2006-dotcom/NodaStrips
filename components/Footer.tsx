@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, FOOTER_COLUMNS, FOOTER_STATEMENT, LANGUAGES, SIGNUP } from "@/lib/brand";
+import { BRAND, FOOTER_COLUMNS, FOOTER_DISCLAIMER, LANGUAGES, SIGNUP } from "@/lib/brand";
 import { Emphasised } from "./Emphasised";
 import { SubscribeForm } from "./SubscribeForm";
 import { Wordmark } from "./Wordmark";
@@ -15,8 +15,19 @@ import { Wordmark } from "./Wordmark";
  *   MIDDLE   "Sign up & get a mystery discount" in the serif on the left,
  *            Arrae's outlined form on the right (was "First access").
  *   BOTTOM   locale, copyright and the regulatory line.
+ *
+ * Nov 23 2026 doc: no LinkedIn, no line under the name, no UK; the
+ * regulatory line is the client's FDA statement; the sign-up reads "Join
+ * Noda & get $10 off your first order". On the home page it also sits
+ * above the game, with a line pointing down to it ("we need to somehow
+ * show there is more") — `game`.
  */
-export function Footer() {
+export function Footer({
+  game = false,
+}: {
+  /** The home page: the slicing game follows, so say so */
+  game?: boolean;
+} = {}) {
   return (
     <footer className="bg-brand-deep text-bone">
       <div className="mx-auto max-w-[1600px] px-6 py-20 lg:px-10 lg:py-24">
@@ -26,7 +37,6 @@ export function Footer() {
             <Link href="/" aria-label={`${BRAND.name} — home`} className="inline-block">
               <Wordmark className="h-12 lg:h-[58px]" label={BRAND.name} />
             </Link>
-            <p className="prose-quiet mt-8 max-w-sm text-bone/75">{FOOTER_STATEMENT}</p>
           </div>
 
           <nav
@@ -66,6 +76,21 @@ export function Footer() {
           </div>
         </div>
 
+        {game && (
+          <a
+            href="#discount-game"
+            className="group mt-14 flex flex-col items-center gap-2 border-t border-bone/15 pt-8 text-center text-[clamp(1rem,1.4vw,1.25rem)] font-light text-bone"
+          >
+            {SIGNUP.more}
+            <span
+              aria-hidden="true"
+              className="text-2xl leading-none transition-transform duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:translate-y-1"
+            >
+              ↓
+            </span>
+          </a>
+        )}
+
         {/* ----------------------------------------------------- bottom */}
         <div className="mt-16 flex flex-col gap-6 border-t border-bone/15 pt-8 lg:mt-20 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -76,11 +101,8 @@ export function Footer() {
           </div>
         </div>
 
-        <p className="mt-8 max-w-3xl text-xs font-light leading-relaxed opacity-45">
-          Placeholder site. Nothing on this page has been reviewed by a
-          regulator, and no statement here has been evaluated by any health
-          authority. Not intended to diagnose, treat, cure or prevent any
-          disease.
+        <p className="mt-8 max-w-3xl text-xs font-light leading-relaxed opacity-60">
+          {FOOTER_DISCLAIMER}
         </p>
       </div>
     </footer>

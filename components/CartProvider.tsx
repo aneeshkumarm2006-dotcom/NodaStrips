@@ -10,6 +10,9 @@ import { getProduct, type Product, type ProductPlan } from "@/lib/brand";
  * Lines can be added to, re-quantified, removed, and moved onto another
  * purchase option — which is how the subscribe pop-up turns a one-time
  * box into a subscription (Nov 2026).
+ *
+ * It also holds whether the cart drawer is open (Nov 23 2026 — the header's
+ * cart opens a panel, as Cymbiotika's does; see CartDrawer).
  */
 
 export type PlanId = ProductPlan["id"];
@@ -34,6 +37,8 @@ type CartApi = {
   remove: (key: string) => void;
   /** Moves a line onto another option, merging with any line already there */
   changePlan: (key: string, plan: PlanId) => string;
+  drawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
 };
 
 export const MAX_QTY = 10;
@@ -44,6 +49,7 @@ const CartContext = createContext<CartApi | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const add = useCallback<CartApi["add"]>(({ slug, plan, qty = 1 }) => {
     const key = keyOf(slug, plan);
@@ -107,8 +113,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setQty,
       remove,
       changePlan,
+      drawerOpen,
+      setDrawerOpen,
     };
-  }, [lines, add, setQty, remove, changePlan]);
+  }, [lines, add, setQty, remove, changePlan, drawerOpen]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

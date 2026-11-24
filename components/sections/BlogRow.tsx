@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { ArtSlot } from "@/components/ArtSlot";
+import { RollLabel } from "@/components/RollLabel";
 import { Reveal } from "@/components/Reveal";
 import { JOURNAL_NAME, JOURNAL_POSTS } from "@/lib/brand";
 
@@ -21,7 +22,8 @@ import { JOURNAL_NAME, JOURNAL_POSTS } from "@/lib/brand";
  *
  * Card is 5:7 at an 8px radius. The band was the reference's warm sand;
  * it is white now, with the rest of the site. Titled "Noda Journal" (was
- * "Get the scoop on the science") per the Nov 2026 doc.
+ * "Get the scoop on the science") per the Nov 2026 doc. View All is the
+ * hero's button, in cocoa (Nov 23 2026).
  */
 export function BlogRow() {
   const rail = useRef<HTMLUListElement>(null);
@@ -50,11 +52,10 @@ export function BlogRow() {
           {JOURNAL_NAME}
         </h2>
 
-        <Link
-          href="/sleep-journal"
-          className="shrink-0 rounded-full bg-[#023D3D] px-7 py-3.5 text-[1.0625rem] text-bone transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] hover:bg-ink"
-        >
-          View All
+        {/* The hero's Shop Now button, dark for the white band (Nov 23
+            2026: "have the same formatting as the first main page button") */}
+        <Link href="/sleep-journal" className="cta-roll cta-roll-dark shrink-0">
+          <RollLabel text="View All" />
         </Link>
       </Reveal>
 

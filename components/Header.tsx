@@ -113,7 +113,6 @@ export function Header() {
 
           {/* Centre — the wordmark */}
           <Link href="/" aria-label="NODA — home" className="justify-self-center">
-            {/* IntroLogo flies the full-screen name onto this one */}
             <Wordmark id="header-wordmark" className="h-6 lg:h-[30px]" />
           </Link>
 
@@ -160,10 +159,13 @@ function AccountIcon() {
 }
 
 function CartLink({ onHero }: { onHero: boolean }) {
-  const { count } = useCart();
+  const { count, setDrawerOpen } = useCart();
   return (
-    <Link
-      href="/cart"
+    // Opens the cart drawer (Nov 23 2026); the full cart stays at /cart
+    <button
+      type="button"
+      onClick={() => setDrawerOpen(true)}
+      aria-haspopup="dialog"
       aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
       className="relative opacity-90 transition-opacity hover:opacity-100"
     >
@@ -185,7 +187,7 @@ function CartLink({ onHero }: { onHero: boolean }) {
           <span className={onHero ? "text-cocoa" : "text-cream"}>{count}</span>
         </span>
       )}
-    </Link>
+    </button>
   );
 }
 

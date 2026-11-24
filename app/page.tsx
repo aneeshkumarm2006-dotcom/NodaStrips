@@ -20,8 +20,11 @@ import { OurSupplements } from "@/components/sections/OurSupplements";
  * to the Sleep page; the Stories mosaic became Noda Community.
  *
  * Nov 19 2026: Peel the Possibilities is gone, and Thoughtfully Selected
- * and The Right Format moved to /science. The opening name animation is
- * IntroLogo, in the layout.
+ * and The Right Format moved to /science.
+ *
+ * Nov 23 2026: the opening name animation is gone ("Remove animation"),
+ * and the page ends on the green sign-up footer with the game under it
+ * (see SiteFooter).
  */
 export default function HomePage() {
   return (

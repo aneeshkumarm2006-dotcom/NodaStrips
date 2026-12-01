@@ -47,7 +47,7 @@ export function BlogRow() {
       <Reveal className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-5 px-6 lg:px-10">
         <h2
           id="blog-row-heading"
-          className="display text-[clamp(2.5rem,4.4vw,3.5rem)] text-ink"
+          className="saguy-title text-[clamp(2.5rem,4.4vw,3.5rem)] text-ink"
         >
           {JOURNAL_NAME}
         </h2>

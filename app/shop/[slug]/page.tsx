@@ -11,6 +11,7 @@ import {
   COMPARISON_CLAIMS,
   COMPARISON_CLAIMS_ENERGY,
   COMPARISON_ENERGY,
+  DUO_PRODUCT,
   PRODUCTS,
   getProduct,
 } from "@/lib/brand";
@@ -27,9 +28,12 @@ import {
  * Nov 2026, second round: "Three Simple Steps" follows "Science in a
  * strip", and the white gaps around "Science in a strip" and the timing
  * teaser were closed up.
+ *
+ * Nov 30 2026: the Day & Night Duo has a page too, /shop/duo — the
+ * buying block and the steps only, with no formula or chart of its own.
  */
 export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+  return [...PRODUCTS, DUO_PRODUCT].map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -51,17 +55,20 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
 
   const energy = product.slug === "energy";
   const sleep = product.slug === "sleep";
+  const duo = product.slug === "duo";
 
   return (
     <>
       <ProductBuy product={product} />
       <ScienceStrip product={product} />
-      <ThreeSteps product={product} />
+      <ThreeSteps />
       {sleep && <ScienceTeaser />}
-      <Compare
-        datasets={energy ? COMPARISON_ENERGY : COMPARISON}
-        claims={energy ? COMPARISON_CLAIMS_ENERGY : COMPARISON_CLAIMS}
-      />
+      {!duo && (
+        <Compare
+          datasets={energy ? COMPARISON_ENERGY : COMPARISON}
+          claims={energy ? COMPARISON_CLAIMS_ENERGY : COMPARISON_CLAIMS}
+        />
+      )}
       {sleep && <Testimonials />}
     </>
   );

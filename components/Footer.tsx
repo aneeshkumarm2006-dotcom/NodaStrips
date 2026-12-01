@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRAND, FOOTER_COLUMNS, FOOTER_DISCLAIMER, LANGUAGES, SIGNUP } from "@/lib/brand";
 import { Emphasised } from "./Emphasised";
+import { OpenGameButton } from "./GameGate";
 import { SubscribeForm } from "./SubscribeForm";
 import { Wordmark } from "./Wordmark";
 
@@ -21,6 +22,8 @@ import { Wordmark } from "./Wordmark";
  * Noda & get $10 off your first order". On the home page it also sits
  * above the game, with a line pointing down to it ("we need to somehow
  * show there is more") — `game`.
+ *
+ * Nov 30 2026: cream (#fff8e7) with the black noda, and ink type.
  */
 export function Footer({
   game = false,
@@ -29,7 +32,7 @@ export function Footer({
   game?: boolean;
 } = {}) {
   return (
-    <footer className="bg-brand-deep text-bone">
+    <footer className="bg-butter text-ink">
       <div className="mx-auto max-w-[1600px] px-6 py-20 lg:px-10 lg:py-24">
         {/* ------------------------------------------------------- top */}
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
@@ -49,7 +52,7 @@ export function Footer({
                 <ul className="mt-5 flex flex-col gap-3.5">
                   {col.links.map((link) => (
                     <li key={`${col.title}-${link.label}`}>
-                      <Link href={link.href} className="link-quiet text-[0.9375rem] font-light text-bone/85">
+                      <Link href={link.href} className="link-quiet text-[0.9375rem] font-light text-ink/80">
                         {link.label}
                       </Link>
                     </li>
@@ -61,25 +64,24 @@ export function Footer({
         </div>
 
         {/* ---------------------------------------------------- sign-up */}
-        <div className="mt-16 grid grid-cols-1 gap-10 border-t border-bone/15 pt-14 lg:mt-20 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+        <div className="mt-16 grid grid-cols-1 gap-10 border-t border-ink/15 pt-14 lg:mt-20 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
           <div className="hidden lg:block" aria-hidden="true" />
           <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-[1fr_auto] md:gap-12">
             <div>
               <h2 className="display text-[clamp(2rem,3vw,2.5rem)] leading-[0.98]">
                 <Emphasised text={SIGNUP.title} />
               </h2>
-              <p className="mt-4 max-w-xs text-[0.9375rem] font-light leading-relaxed text-bone/75">
+              <p className="mt-4 max-w-xs text-[0.9375rem] font-light leading-relaxed text-ink/70">
                 {SIGNUP.body}
               </p>
             </div>
-            <SubscribeForm className="w-full md:w-[27rem]" />
+            <SubscribeForm tone="light" className="w-full md:w-[27rem]" />
           </div>
         </div>
 
         {game && (
-          <a
-            href="#discount-game"
-            className="group mt-14 flex flex-col items-center gap-2 border-t border-bone/15 pt-8 text-center text-[clamp(1rem,1.4vw,1.25rem)] font-light text-bone"
+          <OpenGameButton
+            className="group mx-auto mt-14 flex w-full flex-col items-center gap-2 border-t border-ink/15 pt-8 text-center text-[clamp(1rem,1.4vw,1.25rem)] font-light text-ink"
           >
             {SIGNUP.more}
             <span
@@ -88,11 +90,11 @@ export function Footer({
             >
               ↓
             </span>
-          </a>
+          </OpenGameButton>
         )}
 
         {/* ----------------------------------------------------- bottom */}
-        <div className="mt-16 flex flex-col gap-6 border-t border-bone/15 pt-8 lg:mt-20 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-16 flex flex-col gap-6 border-t border-ink/15 pt-8 lg:mt-20 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <LocaleSelect />
             <span className="micro opacity-50">
@@ -125,7 +127,7 @@ function LocaleSelect() {
           <option
             key={`${lang.code}-${lang.country}`}
             value={lang.country}
-            className="bg-brand-deep"
+            className="bg-butter"
           >
             {lang.flag} {lang.country} — {lang.code}
           </option>

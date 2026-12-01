@@ -59,15 +59,11 @@ export function Hero({
 
       <div className="mx-auto flex min-h-svh max-w-[1600px] flex-col px-6 pb-10 pt-[calc(5rem+3rem)] lg:px-10">
         <div className="flex flex-1 flex-col items-start justify-center text-left">
-          <p className="font-hero text-[clamp(1.125rem,1.5vw,1.5rem)] font-normal italic leading-tight tracking-[-0.01em] [text-shadow:0_1px_18px_rgba(40,24,10,0.25)]">
-            {HERO.tagline}
-          </p>
-
           <h1
             id="hero-heading"
             // GT Canon Light, upright, sentence case. The -0.04em pulls
             // the W's left sidebearing back onto the column's edge.
-            className="-ml-[0.04em] mt-[clamp(0.5rem,1vw,1rem)] font-hero text-[clamp(2.75rem,5.6vw,5.5rem)] font-light leading-[1.02] tracking-[-0.012em] [text-shadow:0_2px_30px_rgba(40,24,10,0.22)]"
+            className="-ml-[0.04em] font-hero text-[clamp(2.75rem,5.6vw,5.5rem)] font-light leading-[1.02] tracking-[-0.012em] [text-shadow:0_2px_30px_rgba(40,24,10,0.22)]"
             style={headlineFont ? { fontFamily: headlineFont } : undefined}
           >
             {HERO.title[0]}
@@ -81,10 +77,6 @@ export function Hero({
           >
             <RollLabel text={HERO.cta} />
           </StripDoorway>
-
-          <p className="caps-wide mt-5 text-[0.6875rem] tracking-[0.3em] text-cream/85">
-            {HERO.eyebrow}
-          </p>
         </div>
 
         <a

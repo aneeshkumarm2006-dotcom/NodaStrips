@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Newsreader, Zalando_Sans } from "next/font/google";
+import { Newsreader, Urbanist, Zalando_Sans } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { Footer } from "@/components/Footer";
+import { GameGate } from "@/components/GameGate";
 import { Header } from "@/components/Header";
 import { HomeFooter } from "@/components/HomeFooter";
 import { OfferPopup } from "@/components/OfferPopup";
@@ -45,6 +46,18 @@ const zalando = Zalando_Sans({
 });
 
 /**
+ * Saguy's face, on the sections the client listed (Nov 30 2026 doc: "use
+ * Saguy's font we have used in this section… Titles in bold and non
+ * titles in nonbold"). Saguy's site is set in Gilroy, which is licensed;
+ * Urbanist is the open stand-in the client chose. See `font-saguy`.
+ */
+const urbanist = Urbanist({
+  variable: "--font-urbanist",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+/**
  * The favicon (app/icon.png, app/apple-icon.png) is the "n" of the noda™
  * wordmark, cut from the client's file (Nov 2026: "change tab N to our
  * noda n"). The share image is still the old serif N.
@@ -71,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Keeps the smooth in-page scroll for anchors, but lets route changes
       // (the hero CTA now goes to /shop) jump straight to the top.
       data-scroll-behavior="smooth"
-      className={`${newsreader.variable} ${zalando.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${zalando.variable} ${urbanist.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <CurrencyProvider>
@@ -85,7 +98,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               home={
                 <>
                   <Footer game />
-                  <HomeFooter />
+                  {/* Opens only from the footer's "chance to win" line */}
+                  <GameGate>
+                    <HomeFooter />
+                  </GameGate>
                 </>
               }
               rest={<Footer />}

@@ -11,16 +11,27 @@ import { SIGNUP } from "@/lib/brand";
  * underlined fields, then a pill Subscribe; the consent line sits under
  * the box in 14px light type, with the privacy link.
  *
- * Set for a dark ground — the footer and the journal's sign-up band.
+ * Set for a dark ground by default — the journal's sign-up band and the
+ * game's win panel; `tone="light"` sets it in ink for the cream footer
+ * (Nov 30 2026).
  * Front end only: wire the submit handler to the list provider when one
  * is chosen.
  */
-export function SubscribeForm({ className = "" }: { className?: string }) {
+export function SubscribeForm({
+  className = "",
+  tone = "dark",
+}: {
+  className?: string;
+  /** What it sits on: a dark ground (bone type) or a light one (ink) */
+  tone?: "dark" | "light";
+}) {
   const id = useId();
   const [done, setDone] = useState(false);
+  const light = tone === "light";
 
-  const field =
-    "h-12 w-full border-b-[0.8px] border-bone/60 bg-transparent py-2 text-base text-bone outline-none transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] placeholder:text-bone/85 focus:border-bone";
+  const field = light
+    ? "h-12 w-full border-b-[0.8px] border-ink/40 bg-transparent py-2 text-base text-ink outline-none transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] placeholder:text-ink/75 focus:border-ink"
+    : "h-12 w-full border-b-[0.8px] border-bone/60 bg-transparent py-2 text-base text-bone outline-none transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] placeholder:text-bone/85 focus:border-bone";
 
   return (
     <div className={`flex max-w-[29rem] flex-col gap-4 ${className}`}>
@@ -30,7 +41,7 @@ export function SubscribeForm({ className = "" }: { className?: string }) {
           e.currentTarget.reset();
           setDone(true);
         }}
-        className="flex flex-col gap-2 rounded-[24px] border-[0.8px] border-bone p-6"
+        className={`flex flex-col gap-2 rounded-[24px] border-[0.8px] p-6 ${light ? "border-ink/60" : "border-bone"}`}
       >
         <label htmlFor={`${id}-name`} className="sr-only">
           {SIGNUP.fields.name}
@@ -72,7 +83,11 @@ export function SubscribeForm({ className = "" }: { className?: string }) {
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
           <button
             type="submit"
-            className="h-10 rounded-full border-[0.8px] border-bone bg-bone px-5 text-sm font-light uppercase tracking-[0.04em] text-ink transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] hover:bg-transparent hover:text-bone"
+            className={`h-10 rounded-full border-[0.8px] px-5 text-sm font-light uppercase tracking-[0.04em] transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] ${
+              light
+                ? "border-ink bg-ink text-butter hover:bg-transparent hover:text-ink"
+                : "border-bone bg-bone text-ink hover:bg-transparent hover:text-bone"
+            }`}
           >
             {SIGNUP.action}
           </button>
@@ -86,7 +101,7 @@ export function SubscribeForm({ className = "" }: { className?: string }) {
         </div>
       </form>
 
-      <p className="max-w-[22rem] text-sm font-light leading-[1.3] text-bone/85">
+      <p className={`max-w-[22rem] text-sm font-light leading-[1.3] ${light ? "text-ink/75" : "text-bone/85"}`}>
         {SIGNUP.consent}{" "}
         <Link href={SIGNUP.privacy.href} className="underline underline-offset-2">
           {SIGNUP.privacy.label}

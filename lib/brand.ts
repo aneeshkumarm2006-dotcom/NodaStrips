@@ -64,10 +64,10 @@ export const FALLBACK_USD_PER_CAD = 0.7176;
    like "BIENVENUE", only smaller.                                        */
 
 export const HERO = {
-  tagline: "Not a pill. Not a gummy.",
+  /** Nov 30 2026: the "Not a pill. Not a gummy." line above and "Wellness
+      in a strip" below are gone */
   title: ["Wellness takes", "a new form"],
   cta: "Shop Now",
-  eyebrow: "Wellness in a strip",
   more: "Discover more",
 } as const;
 
@@ -92,7 +92,7 @@ export const STRIP_FACTS = [
   },
   {
     label: "One a night",
-    body: "A single strip, taken thirty minutes before bed. That is the whole ritual.",
+    body: "A single strip, taken 15–30 minutes before bed. That is the whole ritual.",
   },
 ] as const;
 
@@ -319,6 +319,23 @@ export const FLASH_RELEASE = {
     "Source: Patel VF, et al. J Controlled Release. 2011;153(2):106-116. Sattar et al. (2014), Oral thin films review.",
   /** Nov 19 2026: "some sort of a direction to learn/science section" */
   learnMore: { label: "Learn the science", href: "/science" },
+  /** Nov 30 2026: the card became three slides, as Cymbiotika's. The
+      second is the absorption claim as their bar chart; the third is the
+      client's "Easier to stick with" figure. */
+  slideLabels: ["FlashRelease technology", "Faster absorption", "Easier to stick with"],
+  absorption: {
+    rows: [
+      { label: "NODA strips", value: 5, ours: true },
+      { label: "Standard supplements", value: 1, ours: false },
+    ],
+    max: 5,
+  },
+  stick: {
+    title: "Easier to stick with.",
+    figure: 70,
+    unit: "%",
+    body: "find it easier to fit into their regular routine compared to their usual supplement format.",
+  },
   outer: {
     title: "Outer strip",
     body: "Designed to minimize exposure to stomach acid through oral absorption, while delivering a consistent, precise dose of active ingredients in a fast-dissolving strip.",
@@ -890,8 +907,21 @@ export type ProductPlan = {
   subscription: boolean;
 };
 
+/**
+ * One of the tall boxes beside the product photo, on JoyRush's (Nov 30
+ * 2026 doc: "switch the look into this one without the gram just the
+ * ingredient displayed in a similar manner"). An ingredient is a title
+ * alone; the Duo's carry a line under a rule, and its Day and Night boxes
+ * are filled ("day" light orange, "night" navy).
+ */
+export type Tile = {
+  title: string;
+  sub?: string;
+  tone?: "day" | "night";
+};
+
 export type Product = {
-  slug: "sleep" | "energy";
+  slug: "sleep" | "energy" | "duo";
   code: string;
   name: string;
   title: string;
@@ -915,8 +945,13 @@ export type Product = {
   plans: readonly ProductPlan[];
   /** Which option the purchase box opens on */
   defaultPlan: ProductPlan["id"];
+  /** The boxes beside the photo (Nov 30 2026) */
+  tiles: readonly Tile[];
+  /** The swatch in "Choose your formula", when it isn't the accent */
+  swatch?: string;
   facts: readonly { label: string; value: string }[];
-  science: {
+  /** The formula, for "Science in a strip" — the Duo has none */
+  science?: {
     intro: string;
     badges: readonly { label: string; icon: BadgeIcon }[];
     ingredients: readonly Ingredient[];
@@ -983,7 +1018,7 @@ export const PRODUCTS: readonly Product[] = [
     subtitle: "Fast-dissolving support for winding down*",
     line: "Melt into rest",
     description:
-      "A fast-dissolving vegan strip for the end of the day. No water, no pills — one strip thirty minutes before bed, and the night takes it from there.",
+      "A fast-dissolving vegan strip for the end of the day. No water, no pills — one strip 15–30 minutes before bed, and the night takes it from there.",
     flavour: { name: "Mint", swatch: "#9ccfbd" },
     price: 34,
     unit: "30 strips · one month",
@@ -997,10 +1032,16 @@ export const PRODUCTS: readonly Product[] = [
     ],
     plans: PLANS_34,
     defaultPlan: "quarterly",
+    tiles: [
+      { title: "Melatonin" },
+      { title: "L-Theanine" },
+      { title: "Gamma Amino Butyric Acid (GABA)" },
+      { title: "Organic Chamomile Flower Extract" },
+    ],
     facts: [
       { label: "Format", value: "Dissolvable oral film" },
       { label: "Count", value: "30 strips, one month" },
-      { label: "Take", value: "One strip, 30 minutes before bed" },
+      { label: "Take", value: "One strip, 15–30 minutes before bed" },
       { label: "Suitable for", value: "Vegan. No gelatin, sugar or dye" },
     ],
     science: {
@@ -1067,6 +1108,12 @@ export const PRODUCTS: readonly Product[] = [
     ],
     plans: PLANS_34,
     defaultPlan: "quarterly",
+    tiles: [
+      { title: "Natural Caffeine" },
+      { title: "Vitamin B7" },
+      { title: "Vitamin E" },
+      { title: "Vitamin B12" },
+    ],
     facts: [
       { label: "Format", value: "Dissolvable oral film" },
       { label: "Count", value: "30 strips, one month" },
@@ -1118,7 +1165,7 @@ export const PRODUCTS: readonly Product[] = [
 ];
 
 export function getProduct(slug: string): Product | undefined {
-  return PRODUCTS.find((p) => p.slug === slug);
+  return [...PRODUCTS, DUO_PRODUCT].find((p) => p.slug === slug);
 }
 
 /* ----------------------------------------------------------------------
@@ -1172,6 +1219,58 @@ export const DAY_NIGHT_DUO: Bundle = {
 /** Everything on Shop all, in order: Energy, Sleep, then the Duo */
 export const SHOP_ITEMS: readonly (Product | Bundle)[] = [...DUO_PRODUCTS, DAY_NIGHT_DUO];
 
+/**
+ * The Day & Night Duo as a product with its own page, /shop/duo — "Value
+ * Pack" in the product pages' formula choice (Nov 30 2026 doc: "Next to
+ * Energy & Focus add Value Pack and direct them to the day and night
+ * duo… do not include the ingredients instead just put the following
+ * information"). One option for now — the bundle's $58, $68 struck — as
+ * no subscription price has been given for it.
+ */
+export const DUO_PRODUCT: Product = {
+  slug: "duo",
+  code: "DN-01",
+  name: "Value Pack",
+  title: DAY_NIGHT_DUO.title,
+  subtitle: DAY_NIGHT_DUO.subtitle,
+  line: "One for the day, one for the night",
+  description:
+    "Thirty Energy & Focus strips for the day and thirty Sleep strips for the night, in one order — and $10 less than buying them separately.",
+  flavour: { name: "Citrus + Mint", swatch: "#f2b544" },
+  price: DAY_NIGHT_DUO.price,
+  unit: DAY_NIGHT_DUO.unit,
+  // Between the two cartons: a deep cocoa that carries white type
+  accent: "#3a2a1f",
+  swatch: "linear-gradient(90deg, #a15719 50%, #212d49 50%)",
+  card: DAY_NIGHT_DUO.card,
+  gallery: [DAY_NIGHT_DUO.card, "product card — energy", "product card — sleep"],
+  plans: [
+    {
+      id: "once",
+      name: "1 Time Purchase",
+      short: "1 Time Purchase",
+      note: "60 strips — 30 Energy & Focus, 30 Sleep",
+      price: DAY_NIGHT_DUO.price,
+      compareAt: DAY_NIGHT_DUO.compareAt,
+      save: DAY_NIGHT_DUO.badge,
+      subscription: false,
+    },
+  ],
+  defaultPlan: "once",
+  tiles: [
+    { title: "Day", sub: "30 Energy Strips", tone: "day" },
+    { title: "Night", sub: "30 Sleep Strips", tone: "night" },
+    { title: "60", sub: "Strips in the Duo" },
+    { title: "$10", sub: "Savings vs. Buying Separately" },
+  ],
+  facts: [
+    { label: "Format", value: "Dissolvable oral film" },
+    { label: "Count", value: "60 strips, 30 of each" },
+    { label: "Take", value: "Energy & Focus by day; Sleep 15–30 minutes before bed" },
+    { label: "Suitable for", value: "Vegan. No gelatin, sugar or dye" },
+  ],
+};
+
 /* ----------------------------------------------------------------------
    Three Simple Steps — on each product page, after "Science in a strip",
    on Mondays' "Don't Overthink It" layout. The client's wording, verbatim
@@ -1180,13 +1279,12 @@ export const SHOP_ITEMS: readonly (Product | Bundle)[] = [...DUO_PRODUCTS, DAY_N
 export const THREE_STEPS = {
   title: "Three Simple Steps",
   steps: [
-    { icon: "peel", title: "Peel", body: "Open your individually sealed strip." },
+    { title: "Peel", body: "Open your individually sealed strip." },
     {
-      icon: "place",
       title: "Place",
       body: "On top of your tongue, or wherever feels comfortable in your mouth.",
     },
-    { icon: "dissolve", title: "Dissolve", body: "Let it dissolve. Nothing more needed." },
+    { title: "Dissolve", body: "Let it dissolve. Nothing more needed." },
   ],
 } as const;
 
@@ -1280,8 +1378,6 @@ export const HOME_FOOTER = {
   /** Replaces Palmo's "slash activated" line */
   kicker: "Cut the clutter.",
   kickerSub: "Make room for something better.",
-  /** Replaces Palmo's "Cold pressed, never concentrated…" */
-  statement: "Not a pill. Not a gummy. A new form of better.",
   copyright: "Noda 2026. All Rights Reserved",
   credit: "Made by Davnoot Digital",
   game: {
@@ -1290,11 +1386,15 @@ export const HOME_FOOTER = {
     score: "Score",
     best: "Best",
     /** Palmo's "Slash activated / Swipe to slice", shown as the game
-        comes into view (Nov 23 2026) */
+        comes into view (Nov 23 2026), in the Energy & Focus orange (Nov
+        30) */
     banner: "Discount slash activated",
     bannerSub: "Swipe to slice",
-    /** Slicing a bomb ends the round (Nov 23 2026) */
-    boom: "Boom. Round over.",
+    /** A sliced bomb blows everything else away, a point each (Nov 30
+        2026 — it used to end the round) */
+    boom: "Boom! +{n}",
+    /** …when nothing else was in the air */
+    boomEmpty: "Boom!",
     /** Reach this and the sign-up opens with the bigger discount */
     winAt: 100,
     win: {

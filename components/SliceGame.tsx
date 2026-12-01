@@ -28,8 +28,10 @@ import { SubscribeForm } from "./SubscribeForm";
  * Nov 23 2026 doc:
  *   · as the game comes into view, "Discount slash activated / Swipe to
  *     slice" fills the board for a moment, as Palmo's "Slash activated";
- *   · bombs, as Palmo's — slicing one ends the round (a bomb that falls
- *     away uncut costs nothing);
+ *   · bombs, as Palmo's. Nov 30 2026: slicing one no longer ends the
+ *     round — it blows away everything else in the air, a point for each
+ *     ("to have multiple items blown away not to end the game"); a bomb
+ *     that falls away uncut costs nothing;
  *   · reach 100 and the game stops for a sign-up form with the bigger
  *     discount, 15% off.
  *
@@ -37,7 +39,7 @@ import { SubscribeForm } from "./SubscribeForm";
  * sideways swipe slices and an upward one still scrolls the page back.
  */
 
-type Kind = "capsule" | "gummy" | "tablet" | "bottle" | "can";
+type Kind = "capsule" | "gummy" | "tablet" | "bottle" | "jar" | "pouch" | "can";
 
 type Thing = {
   sprite: Sprite;
@@ -85,7 +87,8 @@ export function SliceGame() {
   const [lives, setLives] = useState(LIVES);
   const [best, setBest] = useState(0);
   const [over, setOver] = useState(false);
-  const [boom, setBoom] = useState(false);
+  /** Points from the last bomb, while its line shows */
+  const [boom, setBoom] = useState<number | null>(null);
   const [banner, setBanner] = useState(false);
   const [won, setWon] = useState(false);
   /** Set by the loop: starts a fresh round after the win form closes */
@@ -185,7 +188,7 @@ export function SliceGame() {
       });
     };
 
-    const explode = (t: Thing) => {
+    const burst = (x: number, y: number) => {
       flash = 0.35;
       const cols = ["#ffb000", "#fd4f42", "#ffe9a8", "#2a2a2e"];
       for (let i = 0; i < 40; i++) {
@@ -193,8 +196,8 @@ export function SliceGame() {
         const v = 120 + Math.random() * 520;
         const life = 0.5 + Math.random() * 0.7;
         bits.push({
-          x: t.x,
-          y: t.y,
+          x,
+          y,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v - 160,
           r: 2 + Math.random() * 4,
@@ -203,9 +206,28 @@ export function SliceGame() {
           max: life,
         });
       }
-      setBoom(true);
-      timers.push(window.setTimeout(() => setBoom(false), 1600));
-      endRound();
+    };
+
+    // A sliced bomb takes everything else in the air with it, a point each
+    let boomTimer = 0;
+    const explode = (t: Thing) => {
+      burst(t.x, t.y);
+      armed = true;
+      const caught = things.splice(0);
+      let n = 0;
+      for (const o of caught) {
+        if (o.bomb) {
+          burst(o.x, o.y);
+          continue;
+        }
+        n++;
+        // Each piece flies off away from the blast
+        cut(o, Math.atan2(o.y - t.y, o.x - t.x) + Math.PI / 2);
+      }
+      setBoom(n);
+      window.clearTimeout(boomTimer);
+      boomTimer = window.setTimeout(() => setBoom(null), 1400);
+      timers.push(boomTimer);
     };
 
     const cut = (t: Thing, angle: number) => {
@@ -519,7 +541,7 @@ export function SliceGame() {
         style={{ opacity: banner ? 1 : 0 }}
       >
         <p
-          className="px-6 font-futura text-[clamp(2.25rem,7vw,7rem)] font-light uppercase leading-[0.95] tracking-[-0.01em] text-gilt transition-transform duration-700 [transition-timing-function:var(--ease-quiet)]"
+          className="px-6 font-futura text-[clamp(2.25rem,7vw,7rem)] font-light uppercase leading-[0.95] tracking-[-0.01em] text-energy transition-transform duration-700 [transition-timing-function:var(--ease-quiet)]"
           style={{ transform: banner ? "none" : "scale(0.96)" }}
         >
           {HOME_FOOTER.game.banner}
@@ -531,11 +553,15 @@ export function SliceGame() {
 
       {/* A sliced bomb */}
       <p
-        aria-live="assertive"
+        aria-live="polite"
         className="pointer-events-none absolute inset-x-0 top-1/2 z-[25] -translate-y-1/2 text-center font-futura text-[clamp(1.75rem,4vw,3.5rem)] font-light text-white transition-opacity duration-300"
-        style={{ opacity: boom ? 1 : 0 }}
+        style={{ opacity: boom !== null ? 1 : 0 }}
       >
-        {boom ? HOME_FOOTER.game.boom : ""}
+        {boom === null
+          ? ""
+          : boom > 0
+            ? HOME_FOOTER.game.boom.replace("{n}", String(boom))
+            : HOME_FOOTER.game.boomEmpty}
       </p>
 
       {/* 100 reached: the bigger discount */}
@@ -605,21 +631,36 @@ export function SliceGame() {
 type Draw = (c: CanvasRenderingContext2D, s: number) => string;
 
 function makeSprites(dpr: number): Sprite[] {
+  // Nov 30 2026 doc: "The can and gummies and cans look a bit fake. Can
+  // we resemble them to actual products… without actually using their
+  // names?" Each is drawn after a real competitor's look — no names, no
+  // logos, no wording:
+  //   the slim silver-and-blue energy can with a sun disc   (Red Bull)
+  //   the tall white can under a loud colour band           (Celsius)
+  //   the pastel sparkling can                               (Bloom)
+  //   the matte white bottle with a soft-coloured label      (Arrae)
+  //   the clear tinted jar of gummies                        (Lemme)
+  //   the flat foil liquid pouch                             (Cymbiotika)
+  //   sugar-dusted, translucent gummy bears
   const kinds: [Kind, Draw][] = [
     ["capsule", (c, s) => capsule(c, s, "#e8564a", "#f4f1ea")],
     ["capsule", (c, s) => capsule(c, s, "#3b6fd8", "#f4f1ea")],
     ["capsule", (c, s) => capsule(c, s, "#f2b632", "#c7462f")],
-    ["gummy", (c, s) => gummy(c, s, "#ff6b4a")],
-    ["gummy", (c, s) => gummy(c, s, "#ffb000")],
-    ["gummy", (c, s) => gummy(c, s, "#3fbf6b")],
-    ["gummy", (c, s) => gummy(c, s, "#e0407a")],
+    ["gummy", (c, s) => gummy(c, s, "#ff5a3c")],
+    ["gummy", (c, s) => gummy(c, s, "#ffb21a")],
+    ["gummy", (c, s) => gummy(c, s, "#47c26b")],
+    ["gummy", (c, s) => gummy(c, s, "#e23f7d")],
     ["tablet", (c, s) => tablet(c, s, false)],
     ["tablet", (c, s) => tablet(c, s, true)],
-    ["bottle", (c, s) => bottle(c, s, "#8a4a17", "#f4f4f0", "#f4f4f0", "#2f8f5b")],
-    ["bottle", (c, s) => bottle(c, s, "#f1f1ee", "#2f6f4f", "#e9e3d3", "#d4562a")],
-    ["can", (c, s) => can(c, s, "#1d1d1f", "#c7ff3a")],
-    ["can", (c, s) => can(c, s, "#2346d8", "#e9eef7")],
-    ["can", (c, s) => can(c, s, "#e3262f", "#ffd23a")],
+    ["can", (c, s) => energyCan(c, s)],
+    ["can", (c, s) => tallCan(c, s, "#ff5f1f")],
+    ["can", (c, s) => tallCan(c, s, "#c4e537")],
+    ["can", (c, s) => sparklingCan(c, s, "#f6b7c8", "#fcd7b5")],
+    ["can", (c, s) => sparklingCan(c, s, "#c9b8f0", "#f3c9e6")],
+    ["bottle", (c, s) => matteBottle(c, s, "#b9c9a6")],
+    ["bottle", (c, s) => matteBottle(c, s, "#efc3b2")],
+    ["jar", (c, s) => gummyJar(c, s, "#7b4fc9", ["#ff7aa8", "#ffd166", "#b38cff"])],
+    ["pouch", (c, s) => pouch(c, s, "#14322f", "#c99a5b")],
   ];
 
   return kinds.map(([, draw]) => {
@@ -685,15 +726,6 @@ function makeBomb(dpr: number): Sprite {
   return { img, crumb: "#2a2a2e" };
 }
 
-function shade(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, a = 0.18) {
-  const g = c.createLinearGradient(x, y, x + w, y);
-  g.addColorStop(0, `rgba(0,0,0,${a})`);
-  g.addColorStop(0.35, "rgba(255,255,255,0.12)");
-  g.addColorStop(0.6, "rgba(255,255,255,0)");
-  g.addColorStop(1, `rgba(0,0,0,${a * 1.4})`);
-  return g;
-}
-
 /** A two-tone hard capsule, lying along x */
 function capsule(c: CanvasRenderingContext2D, s: number, a: string, b: string) {
   const L = s;
@@ -721,7 +753,8 @@ function capsule(c: CanvasRenderingContext2D, s: number, a: string, b: string) {
   return a;
 }
 
-/** A gummy bear — circles and ellipses filled as one body */
+/** A gummy bear — one translucent body, darker at the rim, lit from
+    the top left, with a dusting of sugar */
 function gummy(c: CanvasRenderingContext2D, s: number, col: string) {
   const u = s / 10;
   const body = new Path2D();
@@ -738,22 +771,42 @@ function gummy(c: CanvasRenderingContext2D, s: number, col: string) {
   blob(-1.55 * u, 3.8 * u, 1.35 * u, 1.2 * u); // feet
   blob(1.55 * u, 3.8 * u, 1.35 * u, 1.2 * u);
 
-  const g = c.createRadialGradient(-u, -2 * u, u * 0.5, 0, 0, 6 * u);
-  g.addColorStop(0, "rgba(255,255,255,0.55)");
-  g.addColorStop(0.25, col);
-  g.addColorStop(1, col);
-  c.globalAlpha = 0.94;
+  c.save();
+  c.clip(body, "nonzero");
+  // Translucent: light passes through the middle, the edges go deep
+  const g = c.createRadialGradient(-0.6 * u, -0.8 * u, 0.4 * u, 0, 0.5 * u, 6.2 * u);
+  g.addColorStop(0, mix(col, "#ffffff", 0.45));
+  g.addColorStop(0.45, col);
+  g.addColorStop(1, mix(col, "#000000", 0.38));
+  c.globalAlpha = 0.92;
   c.fillStyle = g;
-  c.fill(body, "nonzero");
+  c.fillRect(-6 * u, -6 * u, 12 * u, 12 * u);
   c.globalAlpha = 1;
-  c.strokeStyle = "rgba(0,0,0,0.12)";
-  c.lineWidth = 1;
-  c.stroke(body);
-  // Sugar-glass highlights
-  c.fillStyle = "rgba(255,255,255,0.45)";
+  // Moulded details: belly, eyes, nose
+  c.fillStyle = "rgba(255,255,255,0.16)";
   c.beginPath();
-  c.ellipse(-0.8 * u, -3.3 * u, 0.7 * u, 0.4 * u, -0.5, 0, Math.PI * 2);
-  c.ellipse(-1.2 * u, 0.3 * u, 0.5 * u, 1.1 * u, 0.2, 0, Math.PI * 2);
+  c.ellipse(0, 1.6 * u, 1.5 * u, 1.9 * u, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = mix(col, "#000000", 0.3);
+  c.beginPath();
+  c.arc(-0.8 * u, -2.8 * u, 0.28 * u, 0, Math.PI * 2);
+  c.arc(0.8 * u, -2.8 * u, 0.28 * u, 0, Math.PI * 2);
+  c.fill();
+  // Sugar, scattered
+  c.fillStyle = "rgba(255,255,255,0.38)";
+  for (let i = 0; i < 90; i++) {
+    const a = (i * 137.5 * Math.PI) / 180;
+    const r = Math.sqrt(i / 90) * 4.8 * u;
+    c.beginPath();
+    c.arc(Math.cos(a) * r, Math.sin(a) * r * 1.1 - 0.4 * u, 0.1 * u + (i % 3) * 0.04 * u, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+  // Gloss on the head and the belly
+  c.fillStyle = "rgba(255,255,255,0.5)";
+  c.beginPath();
+  c.ellipse(-0.9 * u, -3.4 * u, 0.75 * u, 0.38 * u, -0.5, 0, Math.PI * 2);
+  c.ellipse(-1.3 * u, 0.2 * u, 0.42 * u, 1.05 * u, 0.25, 0, Math.PI * 2);
   c.fill();
   return col;
 }
@@ -794,82 +847,295 @@ function tablet(c: CanvasRenderingContext2D, s: number, oblong: boolean) {
   return "#f4f2ec";
 }
 
-/** A supplement bottle: cap, shoulder, body and wrap-around label */
-function bottle(
-  c: CanvasRenderingContext2D,
-  s: number,
-  bodyCol: string,
-  capCol: string,
-  labelCol: string,
-  stripe: string,
-) {
-  // Cap, with its grip ridges
-  c.fillStyle = capCol;
-  c.beginPath();
-  c.roundRect(-s * 0.21, -s * 0.5, s * 0.42, s * 0.17, s * 0.03);
-  c.fill();
-  c.strokeStyle = "rgba(0,0,0,0.12)";
-  c.lineWidth = 1;
-  for (let x = -s * 0.17; x < s * 0.2; x += s * 0.045) {
-    c.beginPath();
-    c.moveTo(x, -s * 0.48);
-    c.lineTo(x, -s * 0.35);
-    c.stroke();
-  }
-  // Neck and body
-  c.fillStyle = bodyCol;
-  c.beginPath();
-  c.roundRect(-s * 0.17, -s * 0.35, s * 0.34, s * 0.1, s * 0.02);
-  c.roundRect(-s * 0.3, -s * 0.28, s * 0.6, s * 0.78, s * 0.09);
-  c.fill();
-  // Label
-  c.fillStyle = labelCol;
-  c.fillRect(-s * 0.3, -s * 0.1, s * 0.6, s * 0.4);
-  c.fillStyle = stripe;
-  c.fillRect(-s * 0.3, -s * 0.1, s * 0.6, s * 0.07);
-  c.fillStyle = "rgba(0,0,0,0.28)";
-  c.fillRect(-s * 0.18, s * 0.04, s * 0.36, s * 0.05);
-  c.fillRect(-s * 0.14, s * 0.13, s * 0.28, s * 0.03);
-  c.fillRect(-s * 0.14, s * 0.19, s * 0.2, s * 0.03);
-  // Roundness
-  c.fillStyle = shade(c, -s * 0.3, 0, s * 0.6, 0);
-  c.beginPath();
-  c.roundRect(-s * 0.3, -s * 0.28, s * 0.6, s * 0.78, s * 0.09);
-  c.fill();
-  return bodyCol === "#f1f1ee" ? "#f4f2ec" : "#c98a4b";
+/** Blends two #rrggbb colours: t = 0 is a, 1 is b */
+function mix(a: string, b: string, t: number) {
+  const p = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
 }
 
-/** A slim energy-drink can: rims, a bold band, a metal sheen */
-function can(c: CanvasRenderingContext2D, s: number, bodyCol: string, band: string) {
-  const w = s * 0.46;
-  const h = s * 0.96;
-  const body = new Path2D();
-  body.roundRect(-w / 2, -h / 2, w, h, s * 0.06);
-  c.fillStyle = bodyCol;
-  c.fill(body);
+/** Bare aluminium, lit from the left: for lids and silver bodies */
+function aluminium(c: CanvasRenderingContext2D, x: number, w: number) {
+  const g = c.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, "#7d828a");
+  g.addColorStop(0.22, "#f3f5f7");
+  g.addColorStop(0.5, "#c9cdd3");
+  g.addColorStop(0.78, "#eef0f3");
+  g.addColorStop(1, "#6f747b");
+  return g;
+}
 
+/** A can's outline: a straight body that necks in to a narrower lid */
+function canPath(w: number, h: number, neck = 0.08) {
+  const p = new Path2D();
+  const top = -h / 2;
+  const n = h * neck;
+  const lid = w * 0.84;
+  p.moveTo(-lid / 2, top);
+  p.lineTo(lid / 2, top);
+  p.quadraticCurveTo(w / 2, top + n * 0.4, w / 2, top + n);
+  p.lineTo(w / 2, h / 2 - h * 0.03);
+  p.quadraticCurveTo(w / 2, h / 2, w / 2 - w * 0.1, h / 2);
+  p.lineTo(-w / 2 + w * 0.1, h / 2);
+  p.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - h * 0.03);
+  p.lineTo(-w / 2, top + n);
+  p.quadraticCurveTo(-w / 2, top + n * 0.4, -lid / 2, top);
+  p.closePath();
+  return p;
+}
+
+/** The roundness of a can: dark at both edges, a highlight left of centre */
+function canShade(c: CanvasRenderingContext2D, w: number, h: number, strength = 1) {
+  const g = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+  g.addColorStop(0, `rgba(0,0,0,${0.32 * strength})`);
+  g.addColorStop(0.18, "rgba(255,255,255,0)");
+  g.addColorStop(0.3, `rgba(255,255,255,${0.4 * strength})`);
+  g.addColorStop(0.42, "rgba(255,255,255,0)");
+  g.addColorStop(1, `rgba(0,0,0,${0.38 * strength})`);
+  c.fillStyle = g;
+  c.fillRect(-w / 2, -h / 2, w, h);
+}
+
+/** The top rim, in bare metal */
+function canLid(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.fillStyle = aluminium(c, -w / 2, w);
+  c.fillRect(-w / 2, -h / 2, w, h * 0.075);
+  c.fillStyle = "rgba(0,0,0,0.18)";
+  c.fillRect(-w / 2, -h / 2 + h * 0.075, w, 1);
+}
+
+/** The slim 250 ml energy can: silver above, deep blue below, a band of
+    silver-and-blue diamonds between, a red-ringed gold sun on the front */
+function energyCan(c: CanvasRenderingContext2D, s: number) {
+  const w = s * 0.34;
+  const h = s * 0.96;
+  const body = canPath(w, h);
   c.save();
   c.clip(body);
-  // A diagonal flash across the can
-  c.fillStyle = band;
-  c.beginPath();
-  c.moveTo(-w / 2, h * 0.02);
-  c.lineTo(w / 2, -h * 0.18);
-  c.lineTo(w / 2, -h * 0.02);
-  c.lineTo(-w / 2, h * 0.18);
-  c.closePath();
-  c.fill();
-  // Rims, top and bottom, in bare metal
-  const metal = c.createLinearGradient(-w / 2, 0, w / 2, 0);
-  metal.addColorStop(0, "#8d9198");
-  metal.addColorStop(0.4, "#eef0f3");
-  metal.addColorStop(1, "#7c8087");
-  c.fillStyle = metal;
-  c.fillRect(-w / 2, -h / 2, w, h * 0.07);
-  c.fillRect(-w / 2, h / 2 - h * 0.06, w, h * 0.06);
-  // Sheen
-  c.fillStyle = shade(c, -w / 2, 0, w, 0, 0.3);
+  c.fillStyle = aluminium(c, -w / 2, w);
   c.fillRect(-w / 2, -h / 2, w, h);
+  const split = h * 0.08;
+  c.fillStyle = "#1c2f6e";
+  c.fillRect(-w / 2, split, w, h);
+  // The diamond band
+  const d = w / 6;
+  for (let row = 0; row < 2; row++) {
+    for (let col = -1; col < 7; col++) {
+      const x = -w / 2 + col * d + (row % 2 ? d / 2 : 0);
+      const y = split - d * (row + 1) + d / 2;
+      c.fillStyle = (col + row) % 2 ? "#1c2f6e" : "#d7dbe0";
+      c.beginPath();
+      c.moveTo(x, y - d / 2);
+      c.lineTo(x + d / 2, y);
+      c.lineTo(x, y + d / 2);
+      c.lineTo(x - d / 2, y);
+      c.closePath();
+      c.fill();
+    }
+  }
+  // The sun, on the silver
+  const cy = -h * 0.2;
+  c.fillStyle = "#d8262f";
+  c.beginPath();
+  c.arc(0, cy, w * 0.27, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = "#f6c419";
+  c.beginPath();
+  c.arc(0, cy, w * 0.2, 0, Math.PI * 2);
+  c.fill();
+  canLid(c, w, h);
+  canShade(c, w, h);
   c.restore();
+  return "#1c2f6e";
+}
+
+/** The tall fitness can: white, with a loud colour band across the top
+    and a bold black stripe running down it */
+function tallCan(c: CanvasRenderingContext2D, s: number, band: string) {
+  const w = s * 0.33;
+  const h = s * 1.0;
+  const body = canPath(w, h, 0.06);
+  c.save();
+  c.clip(body);
+  c.fillStyle = "#f7f7f5";
+  c.fillRect(-w / 2, -h / 2, w, h);
+  c.fillStyle = band;
+  c.fillRect(-w / 2, -h / 2, w, h * 0.42);
+  // The stripe — where the wordmark would run, left blank
+  c.fillStyle = "#121212";
+  c.fillRect(-w * 0.13, -h * 0.36, w * 0.26, h * 0.62);
+  c.fillStyle = band;
+  c.fillRect(-w * 0.06, -h * 0.3, w * 0.12, h * 0.5);
+  // A thin rule under the band
+  c.fillStyle = "#121212";
+  c.fillRect(-w / 2, -h / 2 + h * 0.42, w, h * 0.012);
+  canLid(c, w, h);
+  canShade(c, w, h, 0.8);
+  c.restore();
+  return band;
+}
+
+/** The pastel sparkling can: a soft two-tone wash, a white label lozenge
+    and bubbles rising */
+function sparklingCan(c: CanvasRenderingContext2D, s: number, a: string, b: string) {
+  const w = s * 0.38;
+  const h = s * 0.92;
+  const body = canPath(w, h);
+  c.save();
+  c.clip(body);
+  const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
+  g.addColorStop(0, a);
+  g.addColorStop(1, b);
+  c.fillStyle = g;
+  c.fillRect(-w / 2, -h / 2, w, h);
+  // Label lozenge
+  c.fillStyle = "rgba(255,255,255,0.9)";
+  c.beginPath();
+  c.roundRect(-w * 0.32, -h * 0.12, w * 0.64, h * 0.2, h * 0.1);
+  c.fill();
+  c.fillStyle = mix(a, "#000000", 0.35);
+  c.fillRect(-w * 0.2, -h * 0.04, w * 0.4, h * 0.035);
+  // Bubbles
+  c.strokeStyle = "rgba(255,255,255,0.85)";
+  c.lineWidth = 1.2;
+  for (let i = 0; i < 9; i++) {
+    const x = -w * 0.35 + ((i * 37) % 70) / 100 * w;
+    const y = h * 0.12 + ((i * 53) % 32) / 100 * h;
+    c.beginPath();
+    c.arc(x, y, 1.4 + (i % 3), 0, Math.PI * 2);
+    c.stroke();
+  }
+  canLid(c, w, h);
+  canShade(c, w, h, 0.7);
+  c.restore();
+  return a;
+}
+
+/** The minimal supplement bottle: matte white, a white cap, a soft-coloured
+    label band with a few lines of type left blank */
+function matteBottle(c: CanvasRenderingContext2D, s: number, label: string) {
+  const w = s * 0.5;
+  const h = s * 0.82;
+  const top = -h / 2;
+  // Cap
+  c.fillStyle = "#f4f2ee";
+  c.beginPath();
+  c.roundRect(-w * 0.36, top, w * 0.72, h * 0.2, s * 0.025);
+  c.fill();
+  c.strokeStyle = "rgba(0,0,0,0.08)";
+  c.lineWidth = 1;
+  for (let x = -w * 0.3; x <= w * 0.3; x += w * 0.06) {
+    c.beginPath();
+    c.moveTo(x, top + h * 0.03);
+    c.lineTo(x, top + h * 0.17);
+    c.stroke();
+  }
+  // Body
+  const body = new Path2D();
+  body.roundRect(-w / 2, top + h * 0.2, w, h * 0.8, s * 0.07);
+  c.save();
+  c.clip(body);
+  c.fillStyle = "#fbfaf7";
+  c.fillRect(-w / 2, top, w, h);
+  c.fillStyle = label;
+  c.fillRect(-w / 2, top + h * 0.48, w, h * 0.34);
+  c.fillStyle = "rgba(20,20,20,0.75)";
+  c.fillRect(-w * 0.3, top + h * 0.56, w * 0.6, h * 0.04);
+  c.fillStyle = "rgba(20,20,20,0.35)";
+  c.fillRect(-w * 0.22, top + h * 0.64, w * 0.44, h * 0.022);
+  c.fillRect(-w * 0.16, top + h * 0.69, w * 0.32, h * 0.022);
+  canShade(c, w, h * 2, 0.55);
+  c.restore();
+  return label;
+}
+
+/** The clear tinted jar of gummies: a white screw cap, the gummies
+    showing through, a tint over everything */
+function gummyJar(c: CanvasRenderingContext2D, s: number, tint: string, sweets: string[]) {
+  const w = s * 0.56;
+  const h = s * 0.78;
+  const top = -h / 2;
+  c.fillStyle = "#ffffff";
+  c.beginPath();
+  c.roundRect(-w * 0.42, top, w * 0.84, h * 0.18, s * 0.03);
+  c.fill();
+  c.fillStyle = "rgba(0,0,0,0.08)";
+  c.fillRect(-w * 0.42, top + h * 0.15, w * 0.84, h * 0.03);
+  const body = new Path2D();
+  body.roundRect(-w / 2, top + h * 0.18, w, h * 0.82, s * 0.09);
+  c.save();
+  c.clip(body);
+  c.fillStyle = mix(tint, "#ffffff", 0.55);
+  c.fillRect(-w / 2, top, w, h);
+  // The gummies inside, packed from the bottom
+  for (let i = 0; i < 20; i++) {
+    const x = -w * 0.4 + ((i * 41) % 80) / 100 * w;
+    const y = h / 2 - h * 0.08 - Math.floor(i / 4) * h * 0.11;
+    c.fillStyle = sweets[i % sweets.length];
+    c.beginPath();
+    c.ellipse(x, y, w * 0.1, w * 0.085, i, 0, Math.PI * 2);
+    c.fill();
+  }
+  // Tint and a label across the middle
+  c.fillStyle = `${tint}55`;
+  c.fillRect(-w / 2, top, w, h);
+  c.fillStyle = "rgba(255,255,255,0.92)";
+  c.fillRect(-w / 2, top + h * 0.42, w, h * 0.24);
+  c.fillStyle = tint;
+  c.fillRect(-w * 0.28, top + h * 0.5, w * 0.56, h * 0.05);
+  canShade(c, w, h * 2, 0.6);
+  // Glass glint
+  c.fillStyle = "rgba(255,255,255,0.45)";
+  c.fillRect(-w * 0.36, top + h * 0.24, w * 0.07, h * 0.6);
+  c.restore();
+  return sweets[0];
+}
+
+/** The flat liquid pouch: foil with crimped ends and a tear notch, dark
+    with a metallic band */
+function pouch(c: CanvasRenderingContext2D, s: number, col: string, band: string) {
+  const w = s * 0.46;
+  const h = s * 0.8;
+  const crimp = h * 0.07;
+  c.save();
+  const body = new Path2D();
+  body.roundRect(-w / 2, -h / 2, w, h, s * 0.02);
+  c.clip(body);
+  const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+  g.addColorStop(0, mix(col, "#ffffff", 0.18));
+  g.addColorStop(0.5, col);
+  g.addColorStop(1, mix(col, "#000000", 0.35));
+  c.fillStyle = g;
+  c.fillRect(-w / 2, -h / 2, w, h);
+  // Crimped seals, top and bottom
+  c.strokeStyle = "rgba(255,255,255,0.18)";
+  c.lineWidth = 1;
+  for (let x = -w / 2; x <= w / 2; x += w / 18) {
+    for (const y0 of [-h / 2, h / 2 - crimp]) {
+      c.beginPath();
+      c.moveTo(x, y0);
+      c.lineTo(x, y0 + crimp);
+      c.stroke();
+    }
+  }
+  // The metallic band and a few blank lines
+  const m = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+  m.addColorStop(0, mix(band, "#000000", 0.25));
+  m.addColorStop(0.45, mix(band, "#ffffff", 0.35));
+  m.addColorStop(1, mix(band, "#000000", 0.3));
+  c.fillStyle = m;
+  c.fillRect(-w / 2, -h * 0.05, w, h * 0.13);
+  c.fillStyle = "rgba(255,255,255,0.7)";
+  c.fillRect(-w * 0.3, -h * 0.22, w * 0.6, h * 0.035);
+  c.fillRect(-w * 0.2, -h * 0.16, w * 0.4, h * 0.02);
+  c.restore();
+  // Tear notch
+  c.globalCompositeOperation = "destination-out";
+  c.beginPath();
+  c.moveTo(w / 2 + 1, -h / 2 + crimp + 2);
+  c.lineTo(w / 2 - w * 0.06, -h / 2 + crimp + 6);
+  c.lineTo(w / 2 + 1, -h / 2 + crimp + 10);
+  c.fill();
+  c.globalCompositeOperation = "source-over";
   return band;
 }

@@ -48,9 +48,6 @@ export function HomeFooter() {
             <p className="mt-2 font-futura text-[clamp(0.95rem,1.2vw,1.2rem)] text-white/70">
               {F.kickerSub}
             </p>
-            <p className="mt-[max(1.4vw,1rem)] font-futura text-[clamp(1.4rem,2.5vw,2.4rem)] font-light leading-[1.1] tracking-[-0.005em]">
-              {F.statement}
-            </p>
           </div>
         </div>
 
@@ -76,7 +73,7 @@ export function HomeFooter() {
         className="pointer-events-none absolute inset-x-0 top-0 z-30 flex -translate-y-[calc(100%-2.7vw)] justify-center overflow-hidden"
       >
         {Array.from({ length: 7 }, (_, i) => (
-          <span key={i} className="size-[calc(100vw/5.5)] shrink-0 rounded-full bg-brand-deep" />
+          <span key={i} className="size-[calc(100vw/5.5)] shrink-0 rounded-full bg-butter" />
         ))}
       </div>
     </div>

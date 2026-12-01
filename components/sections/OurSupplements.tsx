@@ -41,7 +41,7 @@ export function OurSupplements({
         <Reveal>
           <h2
             id={`${id}-heading`}
-            className="display text-center text-[clamp(2.25rem,3.9vw,3.5rem)] text-cocoa"
+            className="saguy-title text-center text-[clamp(2.25rem,3.9vw,3.5rem)] text-cocoa"
           >
             {heading}
           </h2>
@@ -72,8 +72,8 @@ export function ProductCard({
   const { money } = useCurrency();
   const bundle = product.slug === "duo" ? (product as Bundle) : null;
   const flavours = bundle ? bundle.flavours : [(product as Product).flavour];
-  // A bundle has no page of its own yet, so its card doesn't link
-  const href = bundle ? null : `/shop/${product.slug}`;
+  // Every card opens its page — the Duo's is /shop/duo (Nov 30 2026)
+  const href: string | null = `/shop/${product.slug}`;
 
   const media = (
     <>
@@ -133,10 +133,10 @@ export function ProductCard({
           {flavours.map((f) => f.name).join(" + ")}
         </span>
 
-        <h3 className="mt-4 text-base font-semibold uppercase leading-[1.06] tracking-[0.84px]">
+        <h3 className="saguy-title mt-4 text-[1.0625rem] uppercase leading-[1.1] tracking-[0.04em]">
           {product.title}
         </h3>
-        <p className="mt-1.5 text-base font-light tracking-[-0.14px] text-cocoa/80">
+        <p className="saguy-body mt-1.5 text-base text-cocoa/80">
           {product.subtitle}
         </p>
 

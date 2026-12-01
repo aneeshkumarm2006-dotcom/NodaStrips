@@ -7,10 +7,12 @@ import { useCart } from "@/components/CartProvider";
 import { useCurrency } from "@/components/CurrencyProvider";
 import { SubscribeUpsell } from "@/components/SubscribeUpsell";
 import {
+  DUO_PRODUCT,
   PRODUCTS,
   SUBSCRIPTION_BENEFITS,
   type Product,
   type ProductPlan,
+  type Tile,
 } from "@/lib/brand";
 
 /**
@@ -45,6 +47,13 @@ import {
  * and adding a 1 Time Purchase opens the subscribe pop-up
  * (SubscribeUpsell). The foot of the section is shorter, so "Science in a
  * strip" follows without a wide empty band.
+ *
+ * Nov 30 2026 doc:
+ *   · beside the photo, JoyRush's column of tall outlined boxes — the four
+ *     ingredients by name, no amounts; on the Duo, Day / Night / 60 / $10;
+ *   · "Value Pack" joins the formula choice and opens the Duo's page;
+ *   · the header and the options are in Saguy's type (.saguy-title,
+ *     .saguy-body) — titles bold, the rest not.
  */
 export function ProductBuy({ product }: { product: Product }) {
   const { plans, gallery, facts } = product;
@@ -64,6 +73,8 @@ export function ProductBuy({ product }: { product: Product }) {
   }, [added]);
 
   const chosen = plans.find((p) => p.id === plan) ?? plans[0];
+  // Only offer the subscribe pop-up where there is a subscription to offer
+  const subscribable = plans.some((p) => p.subscription);
 
   return (
     <section
@@ -75,13 +86,16 @@ export function ProductBuy({ product }: { product: Product }) {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
           {/* ------------------------------------------------ gallery */}
           <div>
-            <ArtSlot
-              variant="field"
-              brief={gallery[shot]}
-              showCaption={false}
-              eager
-              className="aspect-4/5 w-full rounded-2xl"
-            />
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(8.5rem,11rem)]">
+              <ArtSlot
+                variant="field"
+                brief={gallery[shot]}
+                showCaption={false}
+                eager
+                className="aspect-4/5 w-full rounded-2xl"
+              />
+              <Tiles tiles={product.tiles} />
+            </div>
 
             <ul className="mt-4 grid grid-cols-4 gap-4">
               {gallery.map((brief, i) => (
@@ -113,13 +127,15 @@ export function ProductBuy({ product }: { product: Product }) {
             <p className="micro text-ink-soft">
               {product.code} · {product.name}
             </p>
-            <h1 className="display mt-5 text-[clamp(2.75rem,5vw,4.25rem)]">
+            <h1 className="saguy-title mt-5 text-[clamp(2.5rem,4.4vw,3.75rem)]">
               {product.title}
             </h1>
-            <p className="mt-2 font-serif text-[1.75rem] italic leading-tight text-ink-soft">
+            <p className="saguy-body mt-3 text-[1.5rem] leading-tight text-ink-soft">
               {product.line}
             </p>
-            <p className="prose-quiet mt-5 text-ink-soft">{product.description}</p>
+            <p className="saguy-body mt-5 text-[1.0625rem] leading-relaxed text-ink-soft">
+              {product.description}
+            </p>
 
             {/* Formula — Arrae's variant pills, switching product */}
             <div className="mt-9">
@@ -128,7 +144,7 @@ export function ProductBuy({ product }: { product: Product }) {
                 <span className="font-medium text-ink">{product.name}</span>
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {PRODUCTS.map((p) => {
+                {[...PRODUCTS, DUO_PRODUCT].map((p) => {
                   const current = p.slug === product.slug;
                   return (
                     <Link
@@ -145,7 +161,7 @@ export function ProductBuy({ product }: { product: Product }) {
                       <span
                         aria-hidden="true"
                         className="h-5 w-5 rounded-full"
-                        style={{ background: p.accent }}
+                        style={{ background: p.swatch ?? p.accent }}
                       />
                       {p.name}
                     </Link>
@@ -174,7 +190,7 @@ export function ProductBuy({ product }: { product: Product }) {
               onClick={() => {
                 const key = add({ slug: product.slug, plan: chosen.id });
                 setAdded(true);
-                if (!chosen.subscription) setUpsell(key);
+                if (!chosen.subscription && subscribable) setUpsell(key);
               }}
               className="mt-5 inline-flex h-[46px] w-full items-center justify-center gap-3 rounded-full border-[0.8px] border-[var(--accent)] bg-[var(--accent)] px-6 text-sm uppercase tracking-[0.06em] text-white transition-[filter] duration-300 hover:brightness-110"
             >
@@ -256,10 +272,10 @@ function PlanOption({
         </span>
 
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-lg font-semibold leading-[1.2] tracking-[-0.01em] text-ink">
+          <span className="saguy-title text-lg leading-[1.2] text-ink">
             {plan.name}
           </span>
-          <span className="text-sm font-light leading-[1.2] tracking-[-0.02em] text-[#6e6e6e]">
+          <span className="saguy-body text-sm leading-[1.25] text-[#6e6e6e]">
             {plan.note}
           </span>
         </span>
@@ -309,5 +325,45 @@ function PlanOption({
         </span>
       )}
     </label>
+  );
+}
+
+/**
+ * JoyRush's boxes, beside the photo: a column as tall as it on wider
+ * screens, two by two under it on a phone. Outlined in ink on cream; the
+ * Duo's Day and Night boxes are filled, in the cartons' colours.
+ */
+function Tiles({ tiles }: { tiles: readonly Tile[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-1 md:grid-rows-4">
+      {tiles.map((t) => {
+        const tone =
+          t.tone === "day"
+            ? "border-transparent bg-[#f6cb93] text-ink"
+            : t.tone === "night"
+              ? "border-transparent bg-[#1b2440] text-white"
+              : "border-ink bg-butter text-ink";
+        return (
+          <li
+            key={t.title}
+            className={`flex min-h-[7.5rem] flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-4 text-center ${tone}`}
+          >
+            <span
+              className={`saguy-title text-balance ${
+                t.sub ? "text-[clamp(1.6rem,2.2vw,2.1rem)] uppercase" : "text-[clamp(1.1rem,1.45vw,1.4rem)] leading-tight"
+              }`}
+            >
+              {t.title}
+            </span>
+            {t.sub && (
+              <>
+                <span aria-hidden="true" className="my-3 h-px w-3/4 bg-current opacity-30" />
+                <span className="saguy-body text-[0.9375rem] leading-snug">{t.sub}</span>
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

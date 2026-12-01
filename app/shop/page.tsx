@@ -29,11 +29,11 @@ export default function ShopPage() {
           <div>
             <h1
               id="shop-heading"
-              className="display text-[clamp(2rem,3vw,2.75rem)] text-cocoa"
+              className="saguy-title text-[clamp(2rem,3vw,2.75rem)] text-cocoa"
             >
               Shop all
             </h1>
-            <p className="mt-1.5 text-[0.9375rem] font-light text-ink-soft">
+            <p className="saguy-body mt-1.5 text-[0.9375rem] text-ink-soft">
               Fast-dissolving vegan strips — no water, no pills, nothing to swallow.
             </p>
           </div>

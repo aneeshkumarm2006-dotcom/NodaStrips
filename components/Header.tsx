@@ -73,7 +73,7 @@ export function Header() {
           "fixed inset-x-0 top-0 z-50",
           transparent
             ? "bg-transparent text-cream"
-            : "bg-cream text-cocoa",
+            : "bg-butter text-cocoa", // Nov 30 2026: #fff8e7
         ].join(" ")}
         // Inline transform, not a translate utility: Tailwind v4 utilities
         // set the `translate` property, which Arrae's `transform` timing

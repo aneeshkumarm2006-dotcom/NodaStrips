@@ -77,7 +77,7 @@ export function Community() {
         <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h2
             id="community-heading"
-            className="display text-[clamp(2.5rem,4vw,3.5rem)] text-ink"
+            className="saguy-title text-[clamp(2.5rem,4vw,3.5rem)] text-ink"
           >
             {/* Plain text, not the wordmark — the title only (Nov 19 2026
                 doc: "Change Noda name back to regular text for the title

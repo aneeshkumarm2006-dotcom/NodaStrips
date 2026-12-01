@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArtSlot } from "@/components/ArtSlot";
 import { Reveal } from "@/components/Reveal";
+import { RollLabel } from "@/components/RollLabel";
 import { FLASH_RELEASE as F } from "@/lib/brand";
 import { FlashCallouts } from "./FlashCallouts";
-import { ScrambleLabel, StatCount } from "./FlashMotion";
+import { ScrambleLabel } from "./FlashMotion";
+import { FlashSlides } from "./FlashSlides";
 
 /**
  * 03 — FlashRelease® technology. A replica of Seed's ViaCap® section,
@@ -32,6 +34,15 @@ import { ScrambleLabel, StatCount } from "./FlashMotion";
  * itself once the card is on screen (.flash-emph in globals.css); the
  * note box steps out by its own padding, so its words start on the same
  * edge as the headline and the source.
+ *
+ * Nov 30 2026 doc: the card holds three slides that move on their own,
+ * as Cymbiotika's "Better Absorption" card (see FlashSlides):
+ *   1. the section as it was, without the note box — "We don't." now on a
+ *      line of its own under "Some supplements make you wait.";
+ *   2. "Faster absorption for effective support" as Cymbiotika's bar
+ *      chart — NODA strips 5x against standard supplements 1x — with the
+ *      source and the way into the science;
+ *   3. "Easier to stick with." — 70%, and the client's line.
  *
  * Seed's capsule animation stands in as a placeholder, per the client
  * ("use their capsule illustration for right now"). It is Seed's artwork
@@ -65,80 +76,149 @@ export function FlashRelease({
       </div>
 
       <Reveal className="mx-auto w-full max-w-[1376px]">
-        <div className="flex flex-col gap-8 rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:min-h-[560px] lg:flex-row lg:items-start lg:p-20">
-          {/* ------------------------------------------------ left */}
-          <div className="lg:w-[507px] lg:shrink-0">
-            <ScrambleLabel
-              text={F.label}
-              className="flex items-center gap-2 font-sans text-xs font-normal uppercase leading-[18px] tracking-[0.08em]"
-            />
-
-            <h2
-              id="flash-heading"
-              className="display mt-6 text-[clamp(2.125rem,3.3vw,3rem)]"
-            >
-              {F.title}{" "}
-              <span className="flash-emph">
-                <span className="flash-emph-word">{F.titleEmphasis}</span>
-              </span>
-            </h2>
-
-            {/* The note box, out by its padding so the words inside line
-                up with the headline above and the source below */}
-            <div className="-ml-6 mt-6 flex w-[calc(100%+1.5rem)] max-w-[404px] items-center justify-between gap-6 rounded-2xl border-[0.8px] border-white/25 p-6 sm:-ml-8 sm:w-[calc(100%+2rem)] sm:max-w-[412px] sm:p-8">
-              <p className="max-w-[12rem] text-lg font-[350] leading-[1.3] tracking-[-0.01em]">
-                {F.stat.label}
-                <sup className="ml-0.5 text-[0.6em]">{F.stat.mark}</sup>
-              </p>
-              <StatCount
-                to={Number(F.stat.figure)}
-                unit={F.stat.unit}
-                mark={F.stat.figureMark}
-                label={`${F.stat.figure}${F.stat.unit} faster`}
-              />
-            </div>
-
-            {/* The source, small, under the box (Nov 19 2026) */}
-            <p className="mt-3 max-w-[380px] text-[0.6875rem] font-light leading-[1.5] text-white/65">
-              {F.source}
-            </p>
-
-            {/* And the way into the science, for anyone who wants more */}
-            {learnMore && (
-              <Link
-                href={F.learnMore.href}
-                className="group mt-7 inline-flex items-center gap-2 font-sans text-xs uppercase tracking-[0.08em]"
-              >
-                <span className="link-quiet">{F.learnMore.label}</span>
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:translate-x-1"
-                >
-                  →
-                </span>
-              </Link>
-            )}
-          </div>
-
-          {/* ----------------------------------------------- right */}
-          <div className="relative w-full lg:h-[400px] lg:flex-1">
-            {/* The capsule — Seed's, as a placeholder */}
-            <div className="relative mx-auto aspect-square w-full max-w-[22rem] lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[min(484px,100%)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
-              <Image
-                src="/photos/placeholder-viacap.gif"
-                alt="Placeholder animation: a capsule opening to release its contents. To be replaced with a NODA strip animation."
-                fill
-                unoptimized
-                sizes="484px"
-                className="object-contain"
-              />
-            </div>
-
-            {/* Outer and inner, with the rules that draw in on scroll */}
-            <FlashCallouts outer={F.outer} inner={F.inner} />
-          </div>
+        <div className="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:p-20">
+          <FlashSlides
+            labels={[...F.slideLabels]}
+            slides={[
+              <TechnologySlide key="tech" />,
+              <AbsorptionSlide key="absorption" learnMore={learnMore} />,
+              <StickSlide key="stick" />,
+            ]}
+          />
         </div>
       </Reveal>
     </section>
+  );
+}
+
+/** 1 — the section as it was: the headline, and the capsule with its callouts */
+function TechnologySlide() {
+  return (
+    <div className="flex flex-col gap-8 lg:min-h-[480px] lg:flex-row lg:items-center">
+      <div className="lg:w-[507px] lg:shrink-0">
+        <ScrambleLabel
+          text={F.label}
+          className="flex items-center gap-2 font-sans text-xs font-normal uppercase leading-[18px] tracking-[0.08em]"
+        />
+        <h2 id="flash-heading" className="display mt-6 text-[clamp(2.125rem,3.6vw,3.25rem)]">
+          {F.title}
+          {/* On a line of its own now there is room (Nov 30 2026) */}
+          <span className="mt-1 block">
+            <span className="flash-emph">
+              <span className="flash-emph-word">{F.titleEmphasis}</span>
+            </span>
+          </span>
+        </h2>
+      </div>
+
+      <div className="relative w-full lg:h-[400px] lg:flex-1">
+        {/* The capsule — Seed's, as a placeholder */}
+        <div className="relative mx-auto aspect-square w-full max-w-[22rem] lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[min(484px,100%)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
+          <Image
+            src="/photos/placeholder-viacap.gif"
+            alt="Placeholder animation: a capsule opening to release its contents. To be replaced with a NODA strip animation."
+            fill
+            unoptimized
+            sizes="484px"
+            className="object-contain"
+          />
+        </div>
+
+        {/* Outer and inner, with the rules that draw in on scroll */}
+        <FlashCallouts outer={F.outer} inner={F.inner} />
+      </div>
+    </div>
+  );
+}
+
+/** 2 — Cymbiotika's "Better Absorption": a two-bar chart on a 0–5 scale */
+function AbsorptionSlide({ learnMore }: { learnMore: boolean }) {
+  const A = F.absorption;
+  const ticks = Array.from({ length: A.max + 1 }, (_, i) => i);
+  return (
+    <div className="flex flex-col justify-center lg:min-h-[480px]">
+      <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">
+        {F.stat.label}
+        <sup className="ml-0.5 text-[0.45em]">{F.stat.mark}</sup>
+      </h3>
+
+      {/* The chart — a real table underneath, for screen readers */}
+      <table className="sr-only">
+        <caption>{F.stat.label}, relative absorption</caption>
+        <tbody>
+          {A.rows.map((r) => (
+            <tr key={r.label}>
+              <th scope="row">{r.label}</th>
+              <td>{r.value}x</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div aria-hidden="true" className="mt-8 grid grid-cols-1 sm:mt-10 sm:grid-cols-[auto_1fr] sm:gap-x-10">
+        {A.rows.map((r) => (
+          <div key={r.label} className="contents">
+            <p className="pb-2 pt-4 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white/85 sm:self-center sm:py-5 sm:text-xs">
+              {r.label}
+            </p>
+            <div className="relative flex items-center border-l border-white/60 py-1 sm:py-5">
+              <span
+                className={`flash-bar block h-9 rounded-r-[6px] ${r.ours ? "bg-[#f0782c]" : "bg-[rgb(252,252,247)]/85"}`}
+                // One scale for bars and ticks: the track less room for the label
+                style={{ width: `calc((100% - 4rem) * ${r.value / A.max})` }}
+              />
+              <span
+                className={`ml-3 text-[1.75rem] font-light leading-none ${r.ours ? "text-[#f6a56a]" : ""}`}
+              >
+                {r.value}x{r.ours && <sup className="ml-0.5 text-[0.5em]">{F.stat.figureMark}</sup>}
+              </span>
+            </div>
+          </div>
+        ))}
+        {/* The scale */}
+        <span className="hidden sm:block" />
+        <div className="relative mt-2 h-4 font-sans text-[0.6875rem] text-white/70">
+          {ticks.map((t) => (
+            <span
+              key={t}
+              className="absolute -translate-x-1/2"
+              style={{ left: `calc((100% - 4rem) * ${t / A.max})` }}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-8 max-w-[38rem] text-[0.6875rem] font-light leading-[1.5] text-white/65">
+        {F.source}
+      </p>
+
+      {learnMore && (
+        <Link href={F.learnMore.href} className="cta-roll mt-8 self-start">
+          <RollLabel text={F.learnMore.label} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** 3 — "Easier to stick with." and the 70% */
+function StickSlide() {
+  const S = F.stick;
+  return (
+    <div className="flex flex-col justify-center lg:min-h-[480px]">
+      <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">{S.title}</h3>
+      <p className="mt-8 font-display text-[clamp(5rem,11vw,9.5rem)] font-light leading-none tracking-[-0.03em] text-[#f6a56a]">
+        {S.figure}
+        {S.unit}
+      </p>
+      {/* The share, as a bar across the card */}
+      <div aria-hidden="true" className="mt-6 h-2 w-full max-w-[38rem] overflow-hidden rounded-full bg-white/20">
+        <span className="flash-bar block h-full rounded-full bg-[#f0782c]" style={{ width: `${S.figure}%` }} />
+      </div>
+      <p className="mt-6 max-w-[30rem] text-[clamp(1.0625rem,1.4vw,1.3rem)] font-light leading-snug">
+        {S.body}
+      </p>
+    </div>
   );
 }

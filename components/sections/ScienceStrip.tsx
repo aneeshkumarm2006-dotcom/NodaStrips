@@ -41,6 +41,9 @@ export function ScienceStrip({ product }: { product: Product }) {
     el.scrollBy({ left: step * dir, behavior: "smooth" });
   };
 
+  // The Duo has no formula of its own
+  if (!S) return null;
+
   return (
     <section
       id="ingredients"

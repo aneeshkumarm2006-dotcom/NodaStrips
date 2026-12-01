@@ -76,16 +76,15 @@ export function FlashRelease({
       </div>
 
       <Reveal className="mx-auto w-full max-w-[1376px]">
-        <div className="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:p-20">
-          <FlashSlides
-            labels={[...F.slideLabels]}
-            slides={[
-              <TechnologySlide key="tech" />,
-              <AbsorptionSlide key="absorption" learnMore={learnMore} />,
-              <StickSlide key="stick" />,
-            ]}
-          />
-        </div>
+        <FlashSlides
+          frame="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:p-20"
+          labels={[...F.slideLabels]}
+          slides={[
+            <TechnologySlide key="tech" />,
+            <AbsorptionSlide key="absorption" learnMore={learnMore} />,
+            <StickSlide key="stick" />,
+          ]}
+        />
       </Reveal>
     </section>
   );

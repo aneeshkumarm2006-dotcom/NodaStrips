@@ -37,7 +37,7 @@ export default function ShopPage() {
               Fast-dissolving vegan strips — no water, no pills, nothing to swallow.
             </p>
           </div>
-          <p className="micro text-ink-soft">{SHOP_ITEMS.length} items</p>
+          <p className="micro font-saguy font-normal text-ink-soft">{SHOP_ITEMS.length} items</p>
         </Reveal>
 
         {/* Three columns, each a third of the row or — on a short screen —

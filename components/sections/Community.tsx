@@ -84,7 +84,7 @@ export function Community() {
                 only"). The creator card below keeps the wordmark. */}
             {COMMUNITY.title.plain} {COMMUNITY.title.italic}
           </h2>
-          <p className="micro text-ink-soft/70">{COMMUNITY.note}</p>
+          <p className="micro font-saguy font-normal text-ink-soft/70">{COMMUNITY.note}</p>
         </Reveal>
 
         {/* The right padding is the arrows' gutter (tablet and up) */}
@@ -169,10 +169,10 @@ function PostCard({ post, onOpen }: { post: CommunityPost; onOpen: () => void })
       </button>
 
       <figcaption className="mt-6">
-        <blockquote className="display text-[1.5rem] leading-[1.2] tracking-[-0.03em] text-ink-soft">
+        <blockquote className="saguy-body text-[1.375rem] leading-[1.25] tracking-[-0.01em] text-ink-soft">
           “{post.quote}”
         </blockquote>
-        <cite className="micro mt-5 block not-italic text-ink-soft">{post.handle}</cite>
+        <cite className="micro mt-5 block font-saguy font-normal not-italic text-ink-soft">{post.handle}</cite>
       </figcaption>
     </figure>
   );
@@ -231,27 +231,27 @@ function CreatorCard() {
         {/* The record light */}
         <span
           aria-hidden="true"
-          className="absolute left-9 top-9 flex items-center gap-2 text-[0.6875rem] font-medium tracking-[0.12em] text-ink/55"
+          className="absolute left-9 top-9 flex items-center gap-2 font-saguy text-[0.6875rem] font-normal tracking-[0.12em] text-ink/55"
         >
           <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-ignite" />
           REC
         </span>
         <span
           aria-hidden="true"
-          className="absolute right-9 top-9 text-[0.6875rem] font-medium tabular-nums tracking-[0.12em] text-ink/55"
+          className="absolute right-9 top-9 font-saguy text-[0.6875rem] font-normal tabular-nums tracking-[0.12em] text-ink/55"
         >
           00:00
         </span>
 
-        <h3 className="display text-[clamp(2rem,2.5vw,2.5rem)] italic leading-[0.95] text-ink">
+        <h3 className="saguy-title text-[clamp(1.9rem,2.4vw,2.4rem)] leading-[1] text-ink">
           {cta.title}
         </h3>
-        <p className="mt-4 max-w-[17rem] text-[0.9375rem] font-light leading-relaxed text-ink-soft">
+        <p className="saguy-body mt-4 max-w-[17rem] text-[0.9375rem] leading-relaxed text-ink-soft">
           <WithWordmark text={cta.body} />
         </p>
         <Link
           href={cta.href}
-          className="micro group mt-7 inline-flex items-center gap-2 rounded-full border-[0.8px] border-ink/70 px-6 py-3 text-ink transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] hover:bg-ink hover:text-bone"
+          className="micro group mt-7 inline-flex items-center gap-2 rounded-full font-saguy font-normal border-[0.8px] border-ink/70 px-6 py-3 text-ink transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] hover:bg-ink hover:text-bone"
         >
           {cta.action}
           <span
@@ -406,7 +406,7 @@ function Lightbox({
     >
       {/* Top bar */}
       <div className="pointer-events-none flex items-center justify-between px-5 pt-5 lg:px-10 lg:pt-7">
-        <p className="micro text-ink-soft">
+        <p className="micro font-saguy font-normal text-ink-soft">
           {COMMUNITY.title.plain} {COMMUNITY.title.italic}
           <span className="ml-3 tabular-nums text-ink-soft/60">
             {index + 1} / {count}
@@ -466,17 +466,17 @@ function Lightbox({
                 <SoundIcon muted={muted} />
               </button>
             ) : (
-              <span className="micro absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/55 to-transparent px-5 pb-4 pt-10 text-bone/90">
+              <span className="micro absolute inset-x-0 bottom-0 font-saguy font-normal bg-gradient-to-t from-ink/55 to-transparent px-5 pb-4 pt-10 text-bone/90">
                 Creator video to follow
               </span>
             )}
           </div>
 
           <figcaption className="mt-5 w-[min(calc(min(66svh,680px)*0.5625),86vw)] text-center">
-            <blockquote className="display text-[1.35rem] leading-[1.2] tracking-[-0.03em] text-ink">
+            <blockquote className="saguy-body text-[1.25rem] leading-[1.25] tracking-[-0.01em] text-ink">
               “{post.quote}”
             </blockquote>
-            <cite className="micro mt-3 block not-italic text-ink-soft">{post.handle}</cite>
+            <cite className="micro mt-3 block font-saguy font-normal not-italic text-ink-soft">{post.handle}</cite>
           </figcaption>
         </figure>
 

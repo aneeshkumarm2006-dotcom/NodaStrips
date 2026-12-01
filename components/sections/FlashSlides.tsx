@@ -16,6 +16,9 @@ import { useReducedMotion } from "./FlashMotion";
  * off screen, and for reduced motion (where the bars are just buttons).
  * Each bar jumps to its slide.
  *
+ * The card itself is drawn here (`frame`), so the pill can sit under it,
+ * outside, where Cymbiotika's does.
+ *
  * The slides sit in one grid cell, so the card is as tall as the tallest
  * and nothing jumps as they change. Each carries data-active, which the
  * slide's own animations key off (.flash-slide in globals.css).
@@ -26,8 +29,11 @@ const SLIDE_MS = 7000;
 export function FlashSlides({
   slides,
   labels,
+  frame = "",
 }: {
   slides: React.ReactNode[];
+  /** Classes for the card the slides sit in */
+  frame?: string;
   /** For the bars and screen readers, one per slide */
   labels: string[];
 }) {
@@ -65,7 +71,7 @@ export function FlashSlides({
         role="region"
         aria-roledescription="carousel"
         aria-label="FlashRelease technology"
-        className="grid"
+        className={`grid ${frame}`}
       >
         {slides.map((slide, i) => (
           <div

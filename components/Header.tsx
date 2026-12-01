@@ -14,14 +14,14 @@ import { Wordmark } from "./Wordmark";
  * account and cart on the right.
  *
  * Behaviour is Arrae's, measured off their live site:
- *   · over the hero it is transparent, with cream type;
  *   · scrolling down slides it away (translateY(-100%));
- *   · scrolling back up brings it back as a solid cream bar —
- *     oklch(0.9959 0.0093 99.98) — with cocoa type;
+ *   · scrolling back up brings it back;
  *   · transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), background and colour
  *     0.25s — their exact timings.
  *
- * Off the home page there is no hero to float over, so it starts solid.
+ * Nov 30 2026 doc ("Make the noda header rhex fff8e7 as well"): it is a
+ * solid #fff8e7 bar with cocoa type everywhere — over the hero too, where
+ * it used to be transparent.
  *
  * Sizes follow Arrae's header, measured off arrae.com (client, Nov 2026:
  * "the section for the header for CAD, account, and shop is too big…
@@ -38,7 +38,6 @@ export function Header() {
   // The hero type tests (/type-test/…) are the home hero too
   const overHero = pathname === "/" || pathname.startsWith("/type-test/");
 
-  const [atTop, setAtTop] = useState(true);
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastY = useRef(0);
@@ -46,7 +45,6 @@ export function Header() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setAtTop(y < 10);
       // A few pixels of slack so trackpad jitter doesn't flicker it
       if (y > lastY.current + 4 && y > 120) setHidden(true);
       else if (y < lastY.current - 4 || y < 120) setHidden(false);
@@ -64,17 +62,10 @@ export function Header() {
     };
   }, [menuOpen]);
 
-  const transparent = overHero && atTop;
-
   return (
     <>
       <header
-        className={[
-          "fixed inset-x-0 top-0 z-50",
-          transparent
-            ? "bg-transparent text-cream"
-            : "bg-butter text-cocoa", // Nov 30 2026: #fff8e7
-        ].join(" ")}
+        className="fixed inset-x-0 top-0 z-50 bg-butter text-cocoa"
         // Inline transform, not a translate utility: Tailwind v4 utilities
         // set the `translate` property, which Arrae's `transform` timing
         // would not animate.
@@ -128,7 +119,7 @@ export function Header() {
             >
               <AccountIcon />
             </Link>
-            <CartLink onHero={transparent} />
+            <CartLink />
           </div>
         </div>
       </header>
@@ -158,7 +149,7 @@ function AccountIcon() {
   );
 }
 
-function CartLink({ onHero }: { onHero: boolean }) {
+function CartLink() {
   const { count, setDrawerOpen } = useCart();
   return (
     // Opens the cart drawer (Nov 23 2026); the full cart stays at /cart
@@ -183,8 +174,8 @@ function CartLink({ onHero }: { onHero: boolean }) {
       </svg>
       {count > 0 && (
         <span className="absolute -right-1.5 -top-1 flex h-[0.95rem] min-w-[0.95rem] items-center justify-center rounded-full bg-current px-1 text-[0.5625rem] leading-none tabular-nums">
-          {/* Inverted against whichever colour the bar currently is */}
-          <span className={onHero ? "text-cocoa" : "text-cream"}>{count}</span>
+          {/* The bar's cream, out of the cocoa badge */}
+          <span className="text-butter">{count}</span>
         </span>
       )}
     </button>

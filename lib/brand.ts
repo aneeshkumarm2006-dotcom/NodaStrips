@@ -714,7 +714,7 @@ export const FAQS = [
   },
   {
     q: "When should I take it?",
-    a: "Placeholder answer. About thirty minutes before you intend to be asleep, at roughly the same time each night.",
+    a: "Placeholder answer. About 15–30 minutes before you intend to be asleep, at roughly the same time each night.",
   },
   {
     q: "Can I take it every night?",
@@ -774,7 +774,7 @@ export const JOURNAL_POSTS = [
     body: [
       "Placeholder article. Melatonin does not make you sleep. It tells the body that night has arrived, and the body decides what to do about it.",
       "This is why more of it does not work better. Past a low dose, the extra does not deepen the signal; it lingers, and lingering into the morning is where the grogginess people complain about comes from.",
-      "Timing matters far more than quantity. Taken half an hour before you intend to be asleep, at the same time each night, a small dose moves the clock. Taken at midnight after a variable week, it mostly adds noise.",
+      "Timing matters far more than quantity. Taken 15–30 minutes before you intend to be asleep, at the same time each night, a small dose moves the clock. Taken at midnight after a variable week, it mostly adds noise.",
       "Everything above requires review by a qualified professional before it can be published as a claim.",
     ],
   },

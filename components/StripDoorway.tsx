@@ -21,6 +21,9 @@ import { Wordmark } from "./Wordmark";
  *      to /shop, its own page, per the client's Nov 2026 notes), or
  *      scrolled to `targetId` on this one — and the veil lifts
  *
+ * Nov 30 2026: the "Wellness in a strip" line under the strip is gone,
+ * with the hero's.
+ *
  * Reduced motion skips the animation and goes straight there. Modified
  * clicks (new tab, new window) are left to the browser.
  */
@@ -266,13 +269,6 @@ function Doorway({ phase }: { phase: Phase }) {
         </span>
       </div>
 
-      <p
-        className={`caps-wide mt-12 transition-opacity duration-500 ${
-          drawn && !through ? "opacity-80" : "opacity-0"
-        }`}
-      >
-        Wellness in a strip
-      </p>
     </div>
   );
 }

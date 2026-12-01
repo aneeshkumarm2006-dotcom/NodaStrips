@@ -92,7 +92,7 @@ export const PHOTOS: Record<string, Photo | null> = {
 
   // ---- Hero ------------------------------------------------------------
   "the strips on a bedside table, low evening light": {
-    // Night, on purpose: the strip is taken half an hour before bed, and a
+    // Night, on purpose: the strip is taken 15–30 minutes before bed, and a
     // bright daylight hero was arguing against the product. One warm lamp
     // against cool dusk in the window, with the strip backlit so it glows —
     // the format is the whole argument, so it has to be the brightest thing

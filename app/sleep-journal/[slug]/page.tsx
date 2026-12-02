@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtSlot } from "@/components/ArtSlot";
 import { Reveal } from "@/components/Reveal";
-import { JOURNAL_NAME, JOURNAL_POSTS } from "@/lib/brand";
+import { JOURNAL_POSTS, JOURNAL_SIDES } from "@/lib/brand";
 
 /** Static routes for the placeholder entries. */
 export function generateStaticParams() {
@@ -28,13 +28,15 @@ export default async function JournalEntryPage({
 
   const more = JOURNAL_POSTS.filter((p) => p.slug !== post.slug);
 
+  const side = JOURNAL_SIDES[post.side];
+
   return (
     <article className="bg-bone">
       {/* Header */}
       <header className="mx-auto max-w-[1600px] px-6 pb-14 pt-20 lg:px-10 lg:pt-28">
         <Reveal className="mx-auto max-w-3xl">
-          <Link href="/sleep-journal" className="micro link-quiet text-ink-soft">
-            ← {JOURNAL_NAME}
+          <Link href={`/sleep-journal/${side.slug}`} className="micro link-quiet text-ink-soft">
+            ← {side.title}
           </Link>
 
           <div className="mt-10 flex items-center gap-3">

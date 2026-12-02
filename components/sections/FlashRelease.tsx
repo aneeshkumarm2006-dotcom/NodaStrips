@@ -61,7 +61,7 @@ export function FlashRelease({
 
   return (
     <FlashSlides
-      frame="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:p-20"
+      frame="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-6 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-10 lg:px-14 lg:py-11"
       labels={[...F.slideLabels]}
       backgrounds={slideBackgrounds.map((brief) => (
         <ArtSlot
@@ -92,13 +92,13 @@ export function FlashRelease({
 /** 1 — the section as it was: the headline, and the capsule with its callouts */
 function TechnologySlide() {
   return (
-    <div className="flex flex-col gap-8 lg:min-h-[480px] lg:flex-row lg:items-center">
-      <div className="lg:w-[507px] lg:shrink-0">
+    <div className="flex flex-col gap-6 lg:min-h-[340px] lg:flex-row lg:items-center">
+      <div className="lg:w-[440px] lg:shrink-0">
         <ScrambleLabel
           text={F.label}
           className="flex items-center gap-2 font-sans text-xs font-normal uppercase leading-[18px] tracking-[0.08em]"
         />
-        <h2 id="flash-heading" className="display mt-6 text-[clamp(2.125rem,3.6vw,3.25rem)]">
+        <h2 id="flash-heading" className="display mt-5 text-[clamp(2rem,3.3vw,3rem)]">
           {F.title}
           {/* On a line of its own now there is room (Nov 30 2026) */}
           <span className="mt-1 block">
@@ -109,9 +109,9 @@ function TechnologySlide() {
         </h2>
       </div>
 
-      <div className="relative w-full lg:h-[400px] lg:flex-1">
+      <div className="relative w-full lg:h-[320px] lg:flex-1">
         {/* The capsule — Seed's, as a placeholder */}
-        <div className="relative mx-auto aspect-square w-full max-w-[22rem] lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[min(484px,100%)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
+        <div className="relative mx-auto aspect-square w-full max-w-[19rem] lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[min(360px,100%)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
           <Image
             src="/photos/placeholder-viacap.gif"
             alt="Placeholder animation: a capsule opening to release its contents. To be replaced with a NODA strip animation."
@@ -134,8 +134,8 @@ function AbsorptionSlide() {
   const A = F.absorption;
   const ticks = Array.from({ length: A.max + 1 }, (_, i) => i);
   return (
-    <div className="flex flex-col justify-center lg:min-h-[420px]">
-      <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">
+    <div className="flex flex-col justify-center lg:min-h-[340px]">
+      <h3 className="display text-[clamp(1.85rem,3.2vw,2.85rem)]">
         {F.stat.label}
         <sup className="ml-0.5 text-[0.45em]">{F.stat.mark}</sup>
       </h3>
@@ -152,7 +152,7 @@ function AbsorptionSlide() {
           ))}
         </tbody>
       </table>
-      <div aria-hidden="true" className="mt-8 grid grid-cols-1 sm:mt-10 sm:grid-cols-[auto_1fr] sm:gap-x-10">
+      <div aria-hidden="true" className="mt-6 grid grid-cols-1 sm:mt-8 sm:grid-cols-[auto_1fr] sm:gap-x-10">
         {A.rows.map((r) => (
           <div key={r.label} className="contents">
             <p className="pb-2 pt-4 font-sans text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white/85 sm:self-center sm:py-5 sm:text-xs">
@@ -187,7 +187,7 @@ function AbsorptionSlide() {
         </div>
       </div>
 
-      <p className="mt-8 max-w-[38rem] text-[0.6875rem] font-light leading-[1.5] text-white/65">
+      <p className="mt-6 max-w-[38rem] text-[0.6875rem] font-light leading-[1.5] text-white/65">
         {F.source}
       </p>
     </div>
@@ -199,32 +199,32 @@ function StickSlide() {
   const S = F.stick;
   const G = F.onTheGo;
   return (
-    <div className="grid grid-cols-1 items-center gap-12 lg:min-h-[420px] lg:grid-cols-2 lg:gap-16">
+    <div className="grid grid-cols-1 items-center gap-10 lg:min-h-[340px] lg:grid-cols-2 lg:gap-14">
       <div className="flex flex-col">
-        <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">{S.title}</h3>
-        <p className="mt-8 font-display text-[clamp(4.5rem,9vw,8.5rem)] font-light leading-none tracking-[-0.03em] text-[#f6a56a]">
+        <h3 className="display text-[clamp(1.85rem,3.2vw,2.85rem)]">{S.title}</h3>
+        <p className="mt-5 font-display text-[clamp(3.75rem,7.5vw,6.75rem)] font-light leading-none tracking-[-0.03em] text-[#f6a56a]">
           {S.figure}
           {S.unit}
         </p>
         {/* The share, as a bar across the column */}
-        <div aria-hidden="true" className="mt-6 h-2 w-full max-w-[34rem] overflow-hidden rounded-full bg-white/20">
+        <div aria-hidden="true" className="mt-5 h-2 w-full max-w-[34rem] overflow-hidden rounded-full bg-white/20">
           <span className="flash-bar block h-full rounded-full bg-[#f0782c]" style={{ width: `${S.figure}%` }} />
         </div>
-        <p className="mt-6 max-w-[30rem] text-[clamp(1.0625rem,1.4vw,1.3rem)] font-light leading-snug">
+        <p className="mt-5 max-w-[30rem] text-[clamp(1rem,1.3vw,1.2rem)] font-light leading-snug">
           {S.body}
         </p>
       </div>
 
       <div className="flex flex-col">
-        <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">{G.title}</h3>
-        <p className="mt-8 font-display text-[clamp(4.5rem,9vw,8.5rem)] font-light leading-none tracking-[-0.03em] text-sleep">
+        <h3 className="display text-[clamp(1.85rem,3.2vw,2.85rem)]">{G.title}</h3>
+        <p className="mt-5 font-display text-[clamp(3.75rem,7.5vw,6.75rem)] font-light leading-none tracking-[-0.03em] text-sleep">
           {G.figure}
           {G.unit}
         </p>
-        <div aria-hidden="true" className="mt-6 h-2 w-full max-w-[34rem] overflow-hidden rounded-full bg-white/20">
+        <div aria-hidden="true" className="mt-5 h-2 w-full max-w-[34rem] overflow-hidden rounded-full bg-white/20">
           <span className="flash-bar block h-full rounded-full bg-sleep" style={{ width: `${G.figure}%` }} />
         </div>
-        <p className="mt-6 max-w-[30rem] text-[clamp(1.0625rem,1.4vw,1.3rem)] font-light leading-snug">
+        <p className="mt-5 max-w-[30rem] text-[clamp(1rem,1.3vw,1.2rem)] font-light leading-snug">
           {G.body}
         </p>
       </div>

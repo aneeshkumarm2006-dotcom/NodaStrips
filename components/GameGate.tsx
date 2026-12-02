@@ -48,26 +48,26 @@ export function OpenGameButton({
   className?: string;
 }) {
   return (
-    <div className="mt-10 w-full">
-      {/* Prompt line + curved navy arrow leading across the rule to the pill button */}
+    <div className="mt-6 w-full">
+      {/* Prompt line + centered curved downward navy arrow leading to the pill button */}
       <div className="mx-auto flex max-w-[36rem] flex-col items-center text-center">
         <p className="font-display text-[clamp(1.25rem,1.9vw,1.65rem)] font-normal italic leading-snug text-navy">
           {SIGNUP.more}
         </p>
         <svg
-          viewBox="0 0 180 76"
+          viewBox="0 0 44 48"
           fill="none"
           aria-hidden="true"
-          className="-mb-3 mt-1 h-[62px] w-[150px] text-navy sm:h-[72px] sm:w-[175px]"
+          className="my-2 h-11 w-10 text-navy"
         >
           <path
-            d="M28 4 C 36 42, 74 56, 128 68"
+            d="M24 3 C 16 15, 16 28, 22 42"
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
           <path
-            d="M119 60 L 130 68.5 L 117 72.5"
+            d="M15.5 36.5 L 22 43.5 L 28.5 36.5"
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
@@ -81,15 +81,9 @@ export function OpenGameButton({
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event(OPEN_GAME))}
-          className="group inline-flex items-center gap-2 rounded-full border border-navy bg-transparent px-7 py-2.5 font-display text-[1.15rem] font-normal tracking-[-0.01em] text-navy transition-colors duration-300 [transition-timing-function:var(--ease-quiet)] hover:bg-navy hover:text-white"
+          className="group inline-flex items-center justify-center rounded-full border border-navy bg-transparent px-7 py-2.5 font-display text-[1.15rem] font-normal tracking-[-0.01em] text-navy transition-colors duration-300 [transition-timing-function:var(--ease-quiet)] hover:bg-navy hover:text-white"
         >
           <span>{SIGNUP.gameCta}</span>
-          <span
-            aria-hidden="true"
-            className="text-base leading-none transition-transform duration-300 [transition-timing-function:var(--ease-quiet)] group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-          >
-            ↘
-          </span>
         </button>
       </div>
     </div>

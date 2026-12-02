@@ -243,7 +243,7 @@ function CreatorCard() {
           00:00
         </span>
 
-        <h3 className="saguy-title text-[clamp(1.9rem,2.4vw,2.4rem)] leading-[1] text-ink">
+        <h3 className="display italic text-[clamp(1.9rem,2.4vw,2.4rem)] leading-[1.05] text-ink">
           {cta.title}
         </h3>
         <p className="saguy-body mt-4 max-w-[17rem] text-[0.9375rem] leading-relaxed text-ink-soft">

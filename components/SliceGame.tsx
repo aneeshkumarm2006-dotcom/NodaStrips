@@ -546,7 +546,7 @@ export function SliceGame() {
         style={{ opacity: banner ? 1 : 0 }}
       >
         <p
-          className="px-6 font-futura text-[clamp(2.25rem,7vw,7rem)] font-light uppercase leading-[0.95] tracking-[-0.01em] text-energy transition-transform duration-700 [transition-timing-function:var(--ease-quiet)]"
+          className="max-w-5xl text-balance px-6 font-futura text-[clamp(2rem,6vw,5.75rem)] font-light uppercase leading-[0.98] tracking-[-0.01em] text-energy transition-transform duration-700 [transition-timing-function:var(--ease-quiet)]"
           style={{ transform: banner ? "none" : "scale(0.96)" }}
         >
           {HOME_FOOTER.game.banner}
@@ -568,11 +568,6 @@ export function SliceGame() {
             ? HOME_FOOTER.game.boom.replace("{n}", String(boom))
             : HOME_FOOTER.game.boomEmpty}
       </p>
-
-      {/* Goal hint: "Reach 30 to receive 30% off" */}
-      <div className="pointer-events-none absolute bottom-[calc(10.6rem+25.2vw)] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-sans text-xs font-medium tracking-[0.06em] text-white/90 backdrop-blur-md md:bottom-auto md:left-auto md:right-[3.5vw] md:top-[max(9.5vw,5.5rem)] md:translate-x-0">
-        {HOME_FOOTER.game.goal}
-      </div>
 
       {/* 30 reached: 30% off two-step popup with 30-second countdown */}
       {won && <WinPopup onKeepPlaying={() => restart.current()} />}

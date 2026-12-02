@@ -333,6 +333,13 @@ body {
   --cta-hover: var(--color-cocoa);
 }
 
+/* Navy hero CTA */
+.cta-roll-navy {
+  --cta-bg: var(--color-navy);
+  --cta-fg: #ffffff;
+  --cta-hover: #ffffff;
+}
+
 .cta-roll::before {
   content: "";
   position: absolute;

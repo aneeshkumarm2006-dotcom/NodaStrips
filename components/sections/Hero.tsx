@@ -73,7 +73,7 @@ export function Hero({
 
           <StripDoorway
             href="/shop"
-            className="cta-roll mt-[clamp(1.25rem,1.8vw,1.75rem)] min-w-[13rem]"
+            className="cta-roll cta-roll-navy mt-[clamp(1.25rem,1.8vw,1.75rem)] min-w-[13rem]"
           >
             <RollLabel text={HERO.cta} />
           </StripDoorway>

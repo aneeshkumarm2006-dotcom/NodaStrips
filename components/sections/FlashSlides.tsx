@@ -68,7 +68,7 @@ export function FlashSlides({
     <section
       // A full screen of it, edge to edge (third Nov 2026 doc: "Make it
       // cover the full screen with no white space")
-      className="relative isolate flex min-h-svh items-center overflow-hidden px-4 py-16 sm:px-8 lg:py-12"
+      className="relative isolate flex min-h-svh items-center overflow-hidden px-4 py-12 sm:px-8 lg:py-10"
       aria-labelledby="flash-heading"
     >
       {/* One full-bleed background image per slide, crossfading with the active slide */}
@@ -90,7 +90,7 @@ export function FlashSlides({
         <div aria-hidden="true" className="absolute inset-0 bg-[rgba(52,62,48,0.38)]" />
       </div>
 
-      <Reveal className="mx-auto w-full max-w-[1376px]">
+      <Reveal className="mx-auto w-full max-w-[1160px]">
         <div
           ref={ref}
           onPointerEnter={() => setHovered(true)}
@@ -123,11 +123,11 @@ export function FlashSlides({
               ))}
             </div>
 
-            {footer && <div className="mt-8 flex justify-start">{footer}</div>}
+            {footer && <div className="mt-6 flex justify-start">{footer}</div>}
           </div>
 
           {/* Cymbiotika's pill: "01 / 03" and the bars */}
-          <div className="mt-6 flex justify-center">
+          <div className="mt-5 flex justify-center">
             <div className="flex items-center gap-4 rounded-full bg-[rgba(40,46,38,0.55)] px-5 py-2.5 text-[rgb(252,252,247)] backdrop-blur-md">
               <span className="font-sans text-xs font-medium tracking-[0.12em]" aria-live="polite">
                 {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}

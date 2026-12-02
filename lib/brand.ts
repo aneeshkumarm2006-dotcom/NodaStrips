@@ -683,7 +683,7 @@ export const SIGNUP = {
   more: "Or enter for a chance to save more.",
   gameCta: "Discount Slash",
   fields: { name: "First Name", email: "Email Address", phone: "Phone Number" },
-  action: "Subscribe",
+  action: "Submit",
   done: "Thank you — your code is on its way.",
   consent:
     "By submitting, you agree to receive informational and marketing texts from NODA (incl. autodialer). Consent isn’t required for purchase. Msg & data rates may apply. Reply STOP to unsubscribe.",
@@ -739,9 +739,45 @@ export const FAQS = [
 
 /* ---------------------------------------------------------------- 09 */
 
+export const JOURNAL_LETTER = {
+  title: "A short letter",
+  cadence: "Once a month",
+  body: "A few pages for the end of your day. Sometimes it’s a passage we keep coming back to. Sometimes it’s a little story for bedtime, or a note from us about what’s been on our minds lately.",
+} as const;
+
+export type JournalSide = "day" | "night";
+
+export const JOURNAL_SIDES: Record<
+  JournalSide,
+  {
+    slug: JournalSide;
+    title: string;
+    description: string;
+    cta: string;
+    brief: string;
+  }
+> = {
+  day: {
+    slug: "day",
+    title: "Notes on the Day",
+    description: "Small rituals and things we’ve been thinking about lately.",
+    cta: "Read Notes on the Day",
+    brief: "curtains and early sun",
+  },
+  night: {
+    slug: "night",
+    title: "Notes on the Night",
+    description:
+      "Bedtime stories, passages and calm songs we love, and a few words before sleep.",
+    cta: "Read Notes on the Night",
+    brief: "bedside, lamp low",
+  },
+};
+
 export const JOURNAL_POSTS = [
   {
     slug: "the-hour-before-bed",
+    side: "night" as JournalSide,
     kicker: "Ritual",
     title: "The hour before bed",
     excerpt:
@@ -757,6 +793,7 @@ export const JOURNAL_POSTS = [
   },
   {
     slug: "why-a-strip-not-a-pill",
+    side: "day" as JournalSide,
     kicker: "Format",
     title: "Why a strip, not a pill",
     excerpt:
@@ -772,6 +809,7 @@ export const JOURNAL_POSTS = [
   },
   {
     slug: "melatonin-is-not-a-sedative",
+    side: "night" as JournalSide,
     kicker: "Science",
     title: "Melatonin is not a sedative",
     excerpt:
@@ -787,6 +825,7 @@ export const JOURNAL_POSTS = [
   },
   {
     slug: "the-case-against-more",
+    side: "day" as JournalSide,
     kicker: "Dose",
     title: "The case against more",
     excerpt:
@@ -1258,6 +1297,30 @@ export const DUO_PRODUCT: Product = {
   ],
   plans: [
     {
+      id: "quarterly",
+      name: "3 Month Delivery",
+      short: "Delivered every 3 months",
+      note: "3 month supply — 180 strips, delivered every 3 months",
+      price: 120,
+      compareAt: 174,
+      perMonth: 40,
+      savePct: 30,
+      banner: { strong: "Best value", rest: "Save 30%" },
+      subscription: true,
+    },
+    {
+      id: "monthly",
+      name: "1 Month Delivery",
+      short: "Delivered every month",
+      note: "1 month supply — 60 strips, delivered every 1 month",
+      price: 46,
+      compareAt: 58,
+      perMonth: 46,
+      savePct: 20,
+      save: "Save 20%",
+      subscription: true,
+    },
+    {
       id: "once",
       name: "1 Time Purchase",
       short: "1 Time Purchase",
@@ -1268,7 +1331,7 @@ export const DUO_PRODUCT: Product = {
       subscription: false,
     },
   ],
-  defaultPlan: "once",
+  defaultPlan: "quarterly",
   tiles: [
     { title: "Day", sub: "30 Energy Strips", tone: "day" },
     { title: "Night", sub: "30 Sleep Strips", tone: "night" },
@@ -1400,7 +1463,7 @@ export const HOME_FOOTER = {
     /** Palmo's "Slash activated / Swipe to slice", shown as the game
         comes into view (Nov 23 2026), in the Energy & Focus orange (Nov
         30) */
-    banner: "Discount slash activated",
+    banner: "Reach 30 to receive 30% off",
     bannerSub: "Swipe to slice",
     /** A sliced bomb blows everything else away, a point each (Nov 30
         2026 — it used to end the round) */

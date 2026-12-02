@@ -105,7 +105,7 @@ export function BlogRow() {
                        hard top edge. This is the reference's signature. */}
                 <div className="absolute inset-x-0 bottom-0 flex h-[35%] flex-col justify-center bg-white/15 px-6 backdrop-blur-[20px]">
                   {/* 4 — title and outlined pill inside the panel */}
-                  <h3 className="saguy-title text-[clamp(1.6rem,2vw,1.85rem)] leading-[1.1]">
+                  <h3 className="saguy-title font-normal text-[clamp(1.6rem,2vw,1.85rem)] leading-[1.1]">
                     {post.title}
                   </h3>
                   <span className="saguy-body mt-4 flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-bone text-[1.0625rem] transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:bg-bone/20">
@@ -124,23 +124,41 @@ export function BlogRow() {
         </ul>
       </Reveal>
 
-      {/* Rail controls, bottom right as the reference has them */}
+      {/* Rail controls, matching Noda Community's filled circle arrow buttons */}
       <Reveal delay={200} className="mx-auto mt-8 flex max-w-[1600px] justify-end gap-3 px-6 lg:px-10">
         <button
           type="button"
           onClick={() => nudge(-1)}
           aria-label="Previous entries"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/25 transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] hover:bg-ink/5"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-bone shadow-[0_10px_30px_-12px_rgba(22,19,15,0.6)] transition-[opacity,scale] duration-500 [transition-timing-function:var(--ease-quiet)] hover:scale-105"
         >
-          <span aria-hidden="true">←</span>
+          <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
+            <path
+              d="M13 8H3M7 4 3 8l4 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
         <button
           type="button"
           onClick={() => nudge(1)}
           aria-label="Next entries"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/25 transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] hover:bg-ink/5"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-bone shadow-[0_10px_30px_-12px_rgba(22,19,15,0.6)] transition-[opacity,scale] duration-500 [transition-timing-function:var(--ease-quiet)] hover:scale-105"
         >
-          <span aria-hidden="true">→</span>
+          <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
+            <path
+              d="M3 8h10M9 4l4 4-4 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </Reveal>
     </section>

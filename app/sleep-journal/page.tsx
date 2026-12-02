@@ -1,127 +1,76 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArtSlot } from "@/components/ArtSlot";
-import { PageHeader } from "@/components/PageHeader";
-import { Reveal } from "@/components/Reveal";
-import { SubscribeForm } from "@/components/SubscribeForm";
-import { JOURNAL_NAME, JOURNAL_POSTS } from "@/lib/brand";
+import { JournalNewsletter } from "@/components/JournalNewsletter";
+import { JOURNAL_NAME, JOURNAL_SIDES, type JournalSide } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: `${JOURNAL_NAME} — NODA`,
   description:
-    "Notes on rest, ritual and the science of the night, from the people making the strip.",
+    "Notes on the Day and Notes on the Night — small rituals, bedtime stories, passages and thoughts from NODA.",
 };
 
-export default function JournalIndexPage() {
-  const [lead, ...rest] = JOURNAL_POSTS;
+const PANELS: readonly JournalSide[] = ["day", "night"];
 
+export default function JournalEntryScreen() {
   return (
     <>
-      <PageHeader
-        index={JOURNAL_NAME}
-        title="Notes on the night"
-        intro="What we are reading, testing and arguing about internally. Written for people who want the reasoning, not the headline."
-      />
+      <section
+        aria-label={JOURNAL_NAME}
+        className="relative grid min-h-[calc(100svh-3.5rem)] grid-cols-1 md:grid-cols-2 lg:min-h-[calc(100svh-4rem)]"
+      >
+        {/* Centred journal title across the seam on desktop, after Dior's split */}
+        <h1 className="display pointer-events-none absolute inset-0 z-20 hidden select-none items-center justify-center text-[clamp(2.25rem,4vw,3.75rem)] tracking-[0.04em] text-white [text-shadow:0_4px_32px_rgba(0,0,0,0.45)] md:flex">
+          {JOURNAL_NAME}
+        </h1>
 
-      {/* Lead article */}
-      <section className="bg-bone pb-20 lg:pb-28" aria-label="Latest entry">
-        <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
-          <Reveal>
+        {PANELS.map((key) => {
+          const side = JOURNAL_SIDES[key];
+          return (
             <Link
-              href={`/sleep-journal/${lead.slug}`}
-              className="group grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16"
+              key={side.slug}
+              href={`/sleep-journal/${side.slug}`}
+              className="group relative isolate flex min-h-[55svh] flex-col items-center justify-end overflow-hidden px-8 pb-14 pt-24 text-center text-white md:min-h-full lg:px-14 lg:pb-16"
             >
-              <ArtSlot
-                variant="still"
-                onDark={false}
-                showCaption={false}
-                brief={lead.brief}
-                className="aspect-16/10 w-full rounded-2xl"
-              />
-              <div>
-                <div className="flex items-center gap-3">
-                  <span className="micro text-ink-soft">{lead.kicker}</span>
-                  <span aria-hidden="true" className="text-ink-soft opacity-40">
-                    ·
-                  </span>
-                  <span className="micro text-ink-soft">{lead.readTime}</span>
-                </div>
-                <h2 className="display mt-5 text-[clamp(2rem,4vw,3.25rem)]">
-                  <span className="link-quiet">{lead.title}</span>
-                </h2>
-                <p className="prose-quiet mt-6 max-w-md text-ink-soft">
-                  {lead.excerpt}
-                </p>
-                <span className="micro mt-8 inline-flex items-center gap-2.5">
-                  Read the entry
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </span>
+              <div className="absolute inset-0 -z-20 transition-transform duration-1000 [transition-timing-function:var(--ease-quiet)] group-hover:scale-[1.03]">
+                <ArtSlot
+                  variant="still"
+                  brief={side.brief}
+                  showCaption={false}
+                  showMark={false}
+                  eager
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="h-full w-full"
+                />
               </div>
+
+              {/* Scrim for legibility across bright day and dark night photos */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 transition-opacity duration-700 [transition-timing-function:var(--ease-quiet)] group-hover:opacity-90"
+                style={{
+                  background:
+                    key === "day"
+                      ? "linear-gradient(180deg, rgba(22,19,15,0.16) 0%, rgba(22,19,15,0.22) 45%, rgba(22,19,15,0.68) 100%)"
+                      : "linear-gradient(180deg, rgba(10,14,26,0.22) 0%, rgba(10,14,26,0.28) 45%, rgba(10,14,26,0.78) 100%)",
+                }}
+              />
+
+              <h2 className="display text-[clamp(2rem,3.4vw,3.25rem)] text-white">
+                {side.title}
+              </h2>
+              <p className="mt-3 max-w-md text-[0.9375rem] font-light leading-relaxed text-white/85">
+                {side.description}
+              </p>
+              <span className="mt-6 inline-block border-b border-white/80 pb-1 text-sm font-light tracking-[0.04em] text-white transition-opacity duration-300 group-hover:border-white group-hover:opacity-100">
+                {side.cta}
+              </span>
             </Link>
-          </Reveal>
-        </div>
+          );
+        })}
       </section>
 
-      {/* The rest */}
-      <section className="bg-bone pb-24 lg:pb-32" aria-label="All entries">
-        <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
-          <ul className="grid grid-cols-1 gap-x-8 gap-y-14 border-t border-hairline pt-14 md:grid-cols-2 lg:grid-cols-3">
-            {rest.map((post, i) => (
-              <Reveal as="li" key={post.slug} delay={i * 110}>
-                <Link href={`/sleep-journal/${post.slug}`} className="group block">
-                  <ArtSlot
-                    variant={i % 2 === 0 ? "macro" : "field"}
-                    onDark={i % 2 !== 0}
-                    showCaption={false}
-                    showMark={false}
-                    brief={post.brief}
-                    className="aspect-4/3 w-full rounded-2xl"
-                  />
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="micro text-ink-soft">{post.kicker}</span>
-                    <span aria-hidden="true" className="text-ink-soft opacity-40">
-                      ·
-                    </span>
-                    <span className="micro text-ink-soft">{post.readTime}</span>
-                  </div>
-                  <h3 className="display mt-4 text-[1.6rem] leading-tight">
-                    <span className="link-quiet">{post.title}</span>
-                  </h3>
-                  <p className="mt-3 max-w-sm leading-relaxed text-ink-soft">
-                    {post.excerpt}
-                  </p>
-                </Link>
-              </Reveal>
-            ))}
-          </ul>
-
-          <Reveal delay={250}>
-            <p className="mt-14 max-w-2xl text-sm leading-relaxed text-ink-soft opacity-70">
-              Placeholder entries. Every article on this page is unreviewed and
-              written to hold the structure — nothing here is publishable copy.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Sign-up — the Nov 2026 mystery-discount form, as in the footer */}
-      <section className="bg-brand-deep py-20 text-bone lg:py-24" aria-label="Newsletter">
-        <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-10 px-6 lg:grid-cols-2 lg:gap-20 lg:px-10">
-          <Reveal>
-            <h2 className="display text-[clamp(1.75rem,3.2vw,2.75rem)]">
-              A short letter, once a month.
-            </h2>
-          </Reveal>
-          <Reveal delay={120} className="lg:pt-2">
-            <SubscribeForm />
-          </Reveal>
-        </div>
-      </section>
+      <JournalNewsletter />
     </>
   );
 }

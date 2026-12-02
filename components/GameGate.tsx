@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SIGNUP } from "@/lib/brand";
 
 /**
  * Holds the home page's game back until it is asked for (Nov 30 2026 doc:
@@ -40,19 +41,57 @@ export function GameGate({ children }: { children: React.ReactNode }) {
 }
 
 export function OpenGameButton({
-  children,
-  className = "",
+  children: _children,
+  className: _className = "",
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => window.dispatchEvent(new Event(OPEN_GAME))}
-      className={className}
-    >
-      {children}
-    </button>
+    <div className="mt-10 w-full">
+      {/* Prompt line + curved navy arrow leading across the rule to the pill button */}
+      <div className="mx-auto flex max-w-[36rem] flex-col items-center text-center">
+        <p className="font-display text-[clamp(1.25rem,1.9vw,1.65rem)] font-normal italic leading-snug text-navy">
+          {SIGNUP.more}
+        </p>
+        <svg
+          viewBox="0 0 180 76"
+          fill="none"
+          aria-hidden="true"
+          className="-mb-3 mt-1 h-[62px] w-[150px] text-navy sm:h-[72px] sm:w-[175px]"
+        >
+          <path
+            d="M28 4 C 36 42, 74 56, 128 68"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M119 60 L 130 68.5 L 117 72.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
+      {/* Divider + prominent navy-outlined pill CTA */}
+      <div className="flex justify-center border-t border-ink/15 pt-5">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(OPEN_GAME))}
+          className="group inline-flex items-center gap-2 rounded-full border border-navy bg-transparent px-7 py-2.5 font-display text-[1.15rem] font-normal tracking-[-0.01em] text-navy transition-colors duration-300 [transition-timing-function:var(--ease-quiet)] hover:bg-navy hover:text-white"
+        >
+          <span>{SIGNUP.gameCta}</span>
+          <span
+            aria-hidden="true"
+            className="text-base leading-none transition-transform duration-300 [transition-timing-function:var(--ease-quiet)] group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+          >
+            ↘
+          </span>
+        </button>
+      </div>
+    </div>
   );
 }

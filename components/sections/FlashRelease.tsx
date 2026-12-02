@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArtSlot } from "@/components/ArtSlot";
-import { Reveal } from "@/components/Reveal";
 import { RollLabel } from "@/components/RollLabel";
 import { FLASH_RELEASE as F } from "@/lib/brand";
 import { FlashCallouts } from "./FlashCallouts";
@@ -54,39 +53,39 @@ export function FlashRelease({
   /** The link to /science — off on the science page itself */
   learnMore?: boolean;
 } = {}) {
+  const slideBackgrounds = [
+    "flashrelease — floating strips",
+    "sleep — dusk dunes",
+    "energy — golden dunes",
+  ];
+
   return (
-    <section
-      // A full screen of it, edge to edge (third Nov 2026 doc: "Make it
-      // cover the full screen with no white space")
-      className="relative isolate flex min-h-svh items-center overflow-hidden px-4 py-16 sm:px-8 lg:py-12"
-      aria-labelledby="flash-heading"
-    >
-      <div className="absolute inset-0 -z-10">
+    <FlashSlides
+      frame="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:p-20"
+      labels={[...F.slideLabels]}
+      backgrounds={slideBackgrounds.map((brief) => (
         <ArtSlot
+          key={brief}
           variant="still"
-          brief="flashrelease — floating strips"
+          brief={brief}
           showCaption={false}
           sizes="100vw"
           className="h-full w-full"
         />
-        {/* Seed's ground is a deep green render; ours is a pale one. A sage
-            shade brings it down to the same depth so the cream type keeps
-            Seed's contrast through the card. */}
-        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(52,62,48,0.38)]" />
-      </div>
-
-      <Reveal className="mx-auto w-full max-w-[1376px]">
-        <FlashSlides
-          frame="rounded-[32px] bg-[rgba(87,94,85,0.35)] p-7 text-[rgb(252,252,247)] backdrop-blur-[37.5px] sm:p-12 lg:p-20"
-          labels={[...F.slideLabels]}
-          slides={[
-            <TechnologySlide key="tech" />,
-            <AbsorptionSlide key="absorption" learnMore={learnMore} />,
-            <StickSlide key="stick" />,
-          ]}
-        />
-      </Reveal>
-    </section>
+      ))}
+      footer={
+        learnMore ? (
+          <Link href={F.learnMore.href} className="cta-roll">
+            <RollLabel text={F.learnMore.label} />
+          </Link>
+        ) : null
+      }
+      slides={[
+        <TechnologySlide key="tech" />,
+        <AbsorptionSlide key="absorption" />,
+        <StickSlide key="stick" />,
+      ]}
+    />
   );
 }
 
@@ -131,11 +130,11 @@ function TechnologySlide() {
 }
 
 /** 2 — Cymbiotika's "Better Absorption": a two-bar chart on a 0–5 scale */
-function AbsorptionSlide({ learnMore }: { learnMore: boolean }) {
+function AbsorptionSlide() {
   const A = F.absorption;
   const ticks = Array.from({ length: A.max + 1 }, (_, i) => i);
   return (
-    <div className="flex flex-col justify-center lg:min-h-[480px]">
+    <div className="flex flex-col justify-center lg:min-h-[420px]">
       <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">
         {F.stat.label}
         <sup className="ml-0.5 text-[0.45em]">{F.stat.mark}</sup>
@@ -191,33 +190,44 @@ function AbsorptionSlide({ learnMore }: { learnMore: boolean }) {
       <p className="mt-8 max-w-[38rem] text-[0.6875rem] font-light leading-[1.5] text-white/65">
         {F.source}
       </p>
-
-      {learnMore && (
-        <Link href={F.learnMore.href} className="cta-roll mt-8 self-start">
-          <RollLabel text={F.learnMore.label} />
-        </Link>
-      )}
     </div>
   );
 }
 
-/** 3 — "Easier to stick with." and the 70% */
+/** 3 — "Easier to stick with." (70%, orange) + "Easy on the go." (95%, navy) */
 function StickSlide() {
   const S = F.stick;
+  const G = F.onTheGo;
   return (
-    <div className="flex flex-col justify-center lg:min-h-[480px]">
-      <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">{S.title}</h3>
-      <p className="mt-8 font-display text-[clamp(5rem,11vw,9.5rem)] font-light leading-none tracking-[-0.03em] text-[#f6a56a]">
-        {S.figure}
-        {S.unit}
-      </p>
-      {/* The share, as a bar across the card */}
-      <div aria-hidden="true" className="mt-6 h-2 w-full max-w-[38rem] overflow-hidden rounded-full bg-white/20">
-        <span className="flash-bar block h-full rounded-full bg-[#f0782c]" style={{ width: `${S.figure}%` }} />
+    <div className="grid grid-cols-1 items-center gap-12 lg:min-h-[420px] lg:grid-cols-2 lg:gap-16">
+      <div className="flex flex-col">
+        <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">{S.title}</h3>
+        <p className="mt-8 font-display text-[clamp(4.5rem,9vw,8.5rem)] font-light leading-none tracking-[-0.03em] text-[#f6a56a]">
+          {S.figure}
+          {S.unit}
+        </p>
+        {/* The share, as a bar across the column */}
+        <div aria-hidden="true" className="mt-6 h-2 w-full max-w-[34rem] overflow-hidden rounded-full bg-white/20">
+          <span className="flash-bar block h-full rounded-full bg-[#f0782c]" style={{ width: `${S.figure}%` }} />
+        </div>
+        <p className="mt-6 max-w-[30rem] text-[clamp(1.0625rem,1.4vw,1.3rem)] font-light leading-snug">
+          {S.body}
+        </p>
       </div>
-      <p className="mt-6 max-w-[30rem] text-[clamp(1.0625rem,1.4vw,1.3rem)] font-light leading-snug">
-        {S.body}
-      </p>
+
+      <div className="flex flex-col">
+        <h3 className="display text-[clamp(2rem,3.6vw,3.25rem)]">{G.title}</h3>
+        <p className="mt-8 font-display text-[clamp(4.5rem,9vw,8.5rem)] font-light leading-none tracking-[-0.03em] text-sleep">
+          {G.figure}
+          {G.unit}
+        </p>
+        <div aria-hidden="true" className="mt-6 h-2 w-full max-w-[34rem] overflow-hidden rounded-full bg-white/20">
+          <span className="flash-bar block h-full rounded-full bg-sleep" style={{ width: `${G.figure}%` }} />
+        </div>
+        <p className="mt-6 max-w-[30rem] text-[clamp(1.0625rem,1.4vw,1.3rem)] font-light leading-snug">
+          {G.body}
+        </p>
+      </div>
     </div>
   );
 }

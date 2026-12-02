@@ -65,7 +65,7 @@ export function Header() {
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-50 bg-butter text-cocoa"
+        className="fixed inset-x-0 top-0 z-50 bg-white text-cocoa"
         // Inline transform, not a translate utility: Tailwind v4 utilities
         // set the `translate` property, which Arrae's `transform` timing
         // would not animate.
@@ -174,8 +174,8 @@ function CartLink() {
       </svg>
       {count > 0 && (
         <span className="absolute -right-1.5 -top-1 flex h-[0.95rem] min-w-[0.95rem] items-center justify-center rounded-full bg-current px-1 text-[0.5625rem] leading-none tabular-nums">
-          {/* The bar's cream, out of the cocoa badge */}
-          <span className="text-butter">{count}</span>
+          {/* White count out of the cocoa badge */}
+          <span className="text-white">{count}</span>
         </span>
       )}
     </button>

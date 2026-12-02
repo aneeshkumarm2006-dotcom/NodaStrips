@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Reveal } from "@/components/Reveal";
 import { useReducedMotion } from "./FlashMotion";
 
 /**
@@ -29,6 +30,8 @@ const SLIDE_MS = 7000;
 export function FlashSlides({
   slides,
   labels,
+  backgrounds = [],
+  footer,
   frame = "",
 }: {
   slides: React.ReactNode[];
@@ -36,6 +39,10 @@ export function FlashSlides({
   frame?: string;
   /** For the bars and screen readers, one per slide */
   labels: string[];
+  /** Full-bleed background element per slide, crossfaded with the active slide */
+  backgrounds?: React.ReactNode[];
+  /** Shared action rendered in the same bottom-left spot on every slide */
+  footer?: React.ReactNode;
 }) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -58,81 +65,113 @@ export function FlashSlides({
   const next = () => setActive((i) => (i + 1) % n);
 
   return (
-    <div
-      ref={ref}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setHovered(false);
-      }}
+    <section
+      // A full screen of it, edge to edge (third Nov 2026 doc: "Make it
+      // cover the full screen with no white space")
+      className="relative isolate flex min-h-svh items-center overflow-hidden px-4 py-16 sm:px-8 lg:py-12"
+      aria-labelledby="flash-heading"
     >
-      <div
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="FlashRelease technology"
-        className={`grid ${frame}`}
-      >
-        {slides.map((slide, i) => (
+      {/* One full-bleed background image per slide, crossfading with the active slide */}
+      <div className="absolute inset-0 -z-10">
+        {backgrounds.map((bg, i) => (
           <div
             key={i}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${n}: ${labels[i]}`}
-            aria-hidden={i !== active}
-            inert={i !== active}
-            data-active={i === active}
-            className="flash-slide [grid-area:1/1]"
+            aria-hidden="true"
+            className={`absolute inset-0 transition-opacity duration-700 [transition-timing-function:var(--ease-quiet)] ${
+              i === active ? "opacity-100" : "opacity-0"
+            }`}
           >
-            {slide}
+            {bg}
           </div>
         ))}
+        {/* Seed's ground is a deep green render; ours is lighter. A sage
+            shade brings it down to the same depth so the type keeps
+            contrast through the card. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(52,62,48,0.38)]" />
       </div>
 
-      {/* Cymbiotika's pill: "01 / 03" and the bars */}
-      <div className="mt-6 flex justify-center">
-        <div className="flex items-center gap-4 rounded-full bg-[rgba(40,46,38,0.55)] px-5 py-2.5 text-[rgb(252,252,247)] backdrop-blur-md">
-          <span className="font-sans text-xs font-medium tracking-[0.12em]" aria-live="polite">
-            {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-          </span>
-          <div className="flex items-center gap-1.5">
-            {labels.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setActive(i)}
-                aria-label={`Show slide ${i + 1}: ${label}`}
-                aria-current={i === active}
-                // A taller hit area than the 3px bar it draws
-                className="group flex h-6 items-center"
-              >
-                <span
-                  className={`relative block h-[3px] overflow-hidden rounded-full bg-white/30 transition-[width] duration-500 [transition-timing-function:var(--ease-quiet)] ${
-                    i === active ? "w-16" : "w-6 group-hover:bg-white/55"
-                  }`}
+      <Reveal className="mx-auto w-full max-w-[1376px]">
+        <div
+          ref={ref}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={() => setHovered(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) setHovered(false);
+          }}
+        >
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="FlashRelease technology"
+            className={`flex flex-col ${frame}`}
+          >
+            <div className="grid flex-1">
+              {slides.map((slide, i) => (
+                <div
+                  key={i}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${n}: ${labels[i]}`}
+                  aria-hidden={i !== active}
+                  inert={i !== active}
+                  data-active={i === active}
+                  className="flash-slide [grid-area:1/1]"
                 >
-                  {i === active &&
-                    (reduced ? (
-                      // No autoplay: the current bar is simply full
-                      <span className="absolute inset-0 rounded-full bg-white" />
-                    ) : (
-                      <span
-                        // Re-mounted per slide so the fill starts over
-                        key={active}
-                        onAnimationEnd={next}
-                        className="flash-progress absolute inset-0 origin-left rounded-full bg-white"
-                        style={{
-                          animationDuration: `${SLIDE_MS}ms`,
-                          animationPlayState: playing ? "running" : "paused",
-                        }}
-                      />
-                    ))}
-                </span>
-              </button>
-            ))}
+                  {slide}
+                </div>
+              ))}
+            </div>
+
+            {footer && <div className="mt-8 flex justify-start">{footer}</div>}
+          </div>
+
+          {/* Cymbiotika's pill: "01 / 03" and the bars */}
+          <div className="mt-6 flex justify-center">
+            <div className="flex items-center gap-4 rounded-full bg-[rgba(40,46,38,0.55)] px-5 py-2.5 text-[rgb(252,252,247)] backdrop-blur-md">
+              <span className="font-sans text-xs font-medium tracking-[0.12em]" aria-live="polite">
+                {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {labels.map((label, i) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setActive(i)}
+                    aria-label={`Show slide ${i + 1}: ${label}`}
+                    aria-current={i === active}
+                    // A taller hit area than the 3px bar it draws
+                    className="group flex h-6 items-center"
+                  >
+                    <span
+                      className={`relative block h-[3px] overflow-hidden rounded-full bg-white/30 transition-[width] duration-500 [transition-timing-function:var(--ease-quiet)] ${
+                        i === active ? "w-16" : "w-6 group-hover:bg-white/55"
+                      }`}
+                    >
+                      {i === active &&
+                        (reduced ? (
+                          // No autoplay: the current bar is simply full
+                          <span className="absolute inset-0 rounded-full bg-white" />
+                        ) : (
+                          <span
+                            // Re-mounted per slide so the fill starts over
+                            key={active}
+                            onAnimationEnd={next}
+                            className="flash-progress absolute inset-0 origin-left rounded-full bg-white"
+                            style={{
+                              animationDuration: `${SLIDE_MS}ms`,
+                              animationPlayState: playing ? "running" : "paused",
+                            }}
+                          />
+                        ))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </Reveal>
+    </section>
   );
 }

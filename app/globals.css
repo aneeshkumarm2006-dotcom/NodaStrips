@@ -74,6 +74,8 @@
   --color-butter: #fff8e7;
   /* The Energy & Focus carton's orange (its product accent) */
   --color-energy: #a15719;
+  /* The Sleep carton's navy (its product accent in lib/brand.ts) */
+  --color-sleep: #212d49;
 
   /* Motion — slow, quiet, deliberate */
   --ease-quiet: cubic-bezier(0.16, 1, 0.3, 1);
@@ -231,7 +233,7 @@ body {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--color-gilt);
+  background: var(--color-sleep);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.25s;
@@ -239,7 +241,7 @@ body {
 
 .reveal[data-shown="true"] .flash-emph-word {
   transform: none;
-  color: var(--color-gilt);
+  color: var(--color-sleep);
 }
 
 .reveal[data-shown="true"] .flash-emph::after {
@@ -452,6 +454,11 @@ body {
   }
 }
 
+/* Make "Cut the clutter." in the game footer slightly larger without touching HomeFooter.tsx */
+#discount-game footer > div:nth-last-of-type(2) > div > p:first-child {
+  font-size: clamp(1.35rem, 2.3vw, 2.35rem);
+}
+
 /* --- Screen-reader-only, for chart table views ------------------- */
 .sr-only {
   position: absolute;
@@ -478,7 +485,7 @@ body {
 
   .flash-emph-word {
     transform: none;
-    color: var(--color-gilt);
+    color: var(--color-sleep);
   }
 
   .flash-emph::after {

@@ -47,7 +47,7 @@ export function BlogRow() {
       <Reveal className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-5 px-6 lg:px-10">
         <h2
           id="blog-row-heading"
-          className="saguy-title text-[clamp(2.5rem,4.4vw,3.5rem)] text-ink"
+          className="saguy-title font-normal text-[clamp(2.5rem,4.4vw,3.5rem)] text-ink"
         >
           {JOURNAL_NAME}
         </h2>
@@ -97,7 +97,7 @@ export function BlogRow() {
                 />
 
                 {/* Category label — top, plain sentence-size, not small caps */}
-                <p className="absolute inset-x-0 top-0 px-6 pt-6 text-[1.0625rem] uppercase">
+                <p className="saguy-body absolute inset-x-0 top-0 px-6 pt-6 text-[1.0625rem] uppercase">
                   {post.kicker}
                 </p>
 
@@ -105,10 +105,10 @@ export function BlogRow() {
                        hard top edge. This is the reference's signature. */}
                 <div className="absolute inset-x-0 bottom-0 flex h-[35%] flex-col justify-center bg-white/15 px-6 backdrop-blur-[20px]">
                   {/* 4 — title and outlined pill inside the panel */}
-                  <h3 className="display text-[clamp(1.6rem,2vw,1.85rem)] leading-[1.1]">
+                  <h3 className="saguy-title text-[clamp(1.6rem,2vw,1.85rem)] leading-[1.1]">
                     {post.title}
                   </h3>
-                  <span className="mt-4 flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-bone text-[1.0625rem] transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:bg-bone/20">
+                  <span className="saguy-body mt-4 flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-bone text-[1.0625rem] transition-colors duration-500 [transition-timing-function:var(--ease-quiet)] group-hover:bg-bone/20">
                     Read Blog Post
                     <span
                       aria-hidden="true"

@@ -336,6 +336,12 @@ export const FLASH_RELEASE = {
     unit: "%",
     body: "find it easier to fit into their regular routine compared to their usual supplement format.",
   },
+  onTheGo: {
+    title: "Easy on the go.",
+    figure: 95,
+    unit: "%",
+    body: "reported that oral dissolvable strips were easier to take on the go than their usual supplement format.",
+  },
   outer: {
     title: "Outer strip",
     body: "Designed to minimize exposure to stomach acid through oral absorption, while delivering a consistent, precise dose of active ingredients in a fast-dissolving strip.",
@@ -674,7 +680,8 @@ export const SIGNUP = {
   title: "Join Noda & get **$10 off** your first order.",
   body: "Enter your email and phone number to get your code.",
   /** Under the sign-up on the home page, pointing down to the game */
-  more: "Or a chance to win a bigger discount",
+  more: "Or enter for a chance to save more.",
+  gameCta: "Discount Slash",
   fields: { name: "First Name", email: "Email Address", phone: "Phone Number" },
   action: "Subscribe",
   done: "Thank you — your code is on its way.",
@@ -1243,7 +1250,12 @@ export const DUO_PRODUCT: Product = {
   accent: "#3a2a1f",
   swatch: "linear-gradient(90deg, #a15719 50%, #212d49 50%)",
   card: DAY_NIGHT_DUO.card,
-  gallery: [DAY_NIGHT_DUO.card, "product card — energy", "product card — sleep"],
+  gallery: [
+    DAY_NIGHT_DUO.card,
+    "product card — energy",
+    "product card — sleep",
+    "a single strip on a pale surface",
+  ],
   plans: [
     {
       id: "once",
@@ -1396,11 +1408,19 @@ export const HOME_FOOTER = {
     /** …when nothing else was in the air */
     boomEmpty: "Boom!",
     /** Reach this and the sign-up opens with the bigger discount */
-    winAt: 100,
+    winAt: 30,
+    goal: "Reach 30 to receive 30% off",
     win: {
       /** Words marked with ** are set in the italic */
-      title: "You’ve won **15% off**.",
-      body: "Leave your details and we’ll send your 15% code.",
+      title: "You’ve Got **30% Off**",
+      emailPlaceholder: "YOUR EMAIL ADDRESS",
+      emailAction: "Continue",
+      phoneTitle: "Finish Signing Up",
+      phoneSub: "with text to activate 30% off",
+      phonePlaceholder: "YOUR PHONE NUMBER",
+      phoneAction: "Activate 30% Off",
+      finePrint: "*Valid on new 3-month subscriptions",
+      done: "You’re all set — your 30% off code is on its way.",
       again: "Keep playing",
     },
   },

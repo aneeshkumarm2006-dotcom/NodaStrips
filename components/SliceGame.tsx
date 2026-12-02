@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { HOME_FOOTER } from "@/lib/brand";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { HOME_FOOTER, SIGNUP } from "@/lib/brand";
 import { Emphasised } from "./Emphasised";
 import { useReducedMotion } from "./sections/FlashMotion";
-import { SubscribeForm } from "./SubscribeForm";
+import { Wordmark } from "./Wordmark";
 
 /**
  * The home footer's slicing game, after palmo.co.in's fruit game (third
@@ -134,6 +135,7 @@ export function SliceGame() {
     let waves = 0;
     let flash = 0; // the bomb's white-out, s left
     let frozen = false; // the win form is open
+    let wonOnce = false; // only pop the win modal once per round
     const timers: number[] = [];
 
     /* ------------------------------------------------------- input */
@@ -267,13 +269,17 @@ export function SliceGame() {
       points += 1;
       armed = true;
       setScore(points);
-      if (points >= HOME_FOOTER.game.winAt) win();
+      if (!wonOnce && points >= HOME_FOOTER.game.winAt) {
+        wonOnce = true;
+        win();
+      }
     };
 
     const reset = () => {
       points = 0;
       left = LIVES;
       armed = false;
+      wonOnce = false;
       setScore(0);
       setLives(LIVES);
     };
@@ -306,11 +312,10 @@ export function SliceGame() {
       setWon(true);
     };
 
+    // "Keep playing": resume from the player's existing score without resetting
     restart.current = () => {
       frozen = false;
       nextWave = clock + 0.6;
-      waves = 0;
-      reset();
       setWon(false);
     };
 
@@ -564,35 +569,13 @@ export function SliceGame() {
             : HOME_FOOTER.game.boomEmpty}
       </p>
 
-      {/* 100 reached: the bigger discount */}
-      {won && (
-        <div
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="game-win-heading"
-          className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-navy/80 px-4 py-8 backdrop-blur-md"
-        >
-          <div className="flex w-full max-w-[29rem] flex-col">
-            <h2
-              id="game-win-heading"
-              className="display text-[clamp(2rem,3.4vw,2.75rem)] leading-[1] text-white"
-            >
-              <Emphasised text={HOME_FOOTER.game.win.title} />
-            </h2>
-            <p className="mt-3 text-[0.9375rem] font-light text-white/80">
-              {HOME_FOOTER.game.win.body}
-            </p>
-            <SubscribeForm className="mt-6 w-full" />
-            <button
-              type="button"
-              onClick={() => restart.current()}
-              className="caps-wide mt-6 self-start text-xs tracking-[0.2em] text-white/75 underline-offset-4 hover:text-white hover:underline"
-            >
-              {HOME_FOOTER.game.win.again}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Goal hint: "Reach 30 to receive 30% off" */}
+      <div className="pointer-events-none absolute bottom-[calc(10.6rem+25.2vw)] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-sans text-xs font-medium tracking-[0.06em] text-white/90 backdrop-blur-md md:bottom-auto md:left-auto md:right-[3.5vw] md:top-[max(9.5vw,5.5rem)] md:translate-x-0">
+        {HOME_FOOTER.game.goal}
+      </div>
+
+      {/* 30 reached: 30% off two-step popup with 30-second countdown */}
+      {won && <WinPopup onKeepPlaying={() => restart.current()} />}
 
       {/* Score and lives, as Palmo's pill — bottom right, or on phones
           just above the name, clear of it */}
@@ -622,6 +605,174 @@ export function SliceGame() {
         </span>
       </div>
     </>
+  );
+}
+
+/* ================================================================ */
+/* The 30% off win popup — 30s countdown + email-then-phone flow    */
+
+function WinPopup({ onKeepPlaying }: { onKeepPlaying: () => void }) {
+  const W = HOME_FOOTER.game.win;
+  const id = useId();
+  const [seconds, setSeconds] = useState(30);
+  const [step, setStep] = useState<"email" | "phone" | "done">("email");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+
+  // 30-second countdown; stops at 00:00 and intentionally does nothing when it reaches 00:00
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSeconds((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const formattedTime = `00:${String(seconds).padStart(2, "0")}`;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="game-win-heading"
+      className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-navy/80 px-4 py-8 backdrop-blur-md"
+    >
+      <div className="relative flex w-full max-w-[26rem] flex-col items-center rounded-[24px] bg-butter px-6 py-8 text-center text-ink shadow-[0_32px_80px_-24px_rgba(0,0,0,0.6)] sm:px-9 sm:py-10">
+        <button
+          type="button"
+          onClick={onKeepPlaying}
+          aria-label="Close"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-ink/65 transition-colors hover:bg-ink/5 hover:text-ink"
+        >
+          <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.3" />
+          </svg>
+        </button>
+
+        <Wordmark className="h-7 text-ink" />
+
+        {/* 30-second countdown pill */}
+        <div
+          aria-live="off"
+          className="mt-4 inline-flex items-center justify-center rounded-full bg-ink px-5 py-1.5 font-display text-[1.5rem] font-light leading-none tabular-nums tracking-[0.04em] text-white"
+        >
+          {formattedTime}
+        </div>
+
+        {step === "email" && (
+          <>
+            <h2
+              id="game-win-heading"
+              className="display mt-5 text-[clamp(2.1rem,3.6vw,2.85rem)] leading-[1.02] text-ink"
+            >
+              <Emphasised text={W.title} />
+            </h2>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!email.trim()) return;
+                setStep("phone");
+              }}
+              className="mt-6 flex w-full flex-col gap-3"
+            >
+              <label htmlFor={`${id}-email`} className="sr-only">
+                {SIGNUP.fields.email}
+              </label>
+              <input
+                id={`${id}-email`}
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={W.emailPlaceholder}
+                className="h-12 w-full rounded-full border border-ink/70 bg-white px-5 text-center font-sans text-xs tracking-[0.08em] text-ink outline-none placeholder:text-ink/55 focus:border-ink"
+              />
+              <button
+                type="submit"
+                className="h-12 w-full rounded-full bg-ink px-6 font-sans text-xs font-medium uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-90"
+              >
+                {W.emailAction}
+              </button>
+            </form>
+
+            <p className="mt-3 text-[0.6875rem] leading-snug text-ink/60">{W.finePrint}</p>
+          </>
+        )}
+
+        {step === "phone" && (
+          <>
+            <h2
+              id="game-win-heading"
+              className="display mt-5 text-[clamp(2rem,3.4vw,2.6rem)] leading-[1.02] text-ink"
+            >
+              {W.phoneTitle}
+            </h2>
+            <p className="mt-2 font-sans text-sm text-ink/85">{W.phoneSub}</p>
+            <p className="mt-3 max-w-[21rem] text-[0.6875rem] leading-[1.4] text-ink/65">
+              {SIGNUP.consent}{" "}
+              <Link href={SIGNUP.privacy.href} className="underline underline-offset-2">
+                {SIGNUP.privacy.label}
+              </Link>
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!phone.trim()) return;
+                setStep("done");
+              }}
+              className="mt-5 flex w-full flex-col gap-3"
+            >
+              <label htmlFor={`${id}-phone`} className="sr-only">
+                {SIGNUP.fields.phone}
+              </label>
+              <input
+                id={`${id}-phone`}
+                name="phone"
+                type="tel"
+                required
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder={W.phonePlaceholder}
+                className="h-12 w-full rounded-full border border-ink/70 bg-white px-5 text-center font-sans text-xs tracking-[0.08em] text-ink outline-none placeholder:text-ink/55 focus:border-ink"
+              />
+              <button
+                type="submit"
+                className="h-12 w-full rounded-full bg-ink px-6 font-sans text-xs font-medium uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-90"
+              >
+                {W.phoneAction}
+              </button>
+            </form>
+
+            <p className="mt-3 text-[0.6875rem] leading-snug text-ink/60">{W.finePrint}</p>
+          </>
+        )}
+
+        {step === "done" && (
+          <>
+            <h2
+              id="game-win-heading"
+              className="display mt-5 text-[clamp(1.85rem,3vw,2.35rem)] leading-[1.08] text-ink"
+            >
+              <Emphasised text={W.title} />
+            </h2>
+            <p className="mt-3 max-w-[19rem] text-sm leading-relaxed text-ink/80">{W.done}</p>
+            <p className="mt-3 text-[0.6875rem] leading-snug text-ink/60">{W.finePrint}</p>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={onKeepPlaying}
+          className="caps-wide mt-5 text-[0.6875rem] tracking-[0.2em] text-ink/70 underline-offset-4 hover:text-ink hover:underline"
+        >
+          {W.again}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -660,7 +811,9 @@ function makeSprites(dpr: number): Sprite[] {
     ["bottle", (c, s) => matteBottle(c, s, "#b9c9a6")],
     ["bottle", (c, s) => matteBottle(c, s, "#efc3b2")],
     ["jar", (c, s) => gummyJar(c, s, "#7b4fc9", ["#ff7aa8", "#ffd166", "#b38cff"])],
-    ["pouch", (c, s) => pouch(c, s, "#14322f", "#c99a5b")],
+    ["pouch", (c, s) => pouch(c, s, "#1f596b", "#c95412")],
+    ["pouch", (c, s) => pouch(c, s, "#c95a2b", "#e2a52c")],
+    ["pouch", (c, s) => pouch(c, s, "#e6d992", "#d88918")],
   ];
 
   return kinds.map(([, draw]) => {
@@ -1091,51 +1244,110 @@ function gummyJar(c: CanvasRenderingContext2D, s: number, tint: string, sweets: 
   return sweets[0];
 }
 
-/** The flat liquid pouch: foil with crimped ends and a tear notch, dark
-    with a metallic band */
-function pouch(c: CanvasRenderingContext2D, s: number, col: string, band: string) {
-  const w = s * 0.46;
-  const h = s * 0.8;
-  const crimp = h * 0.07;
-  c.save();
+/** The flat liquid pouch with a narrow spout neck and a visible glossy
+    liquid spill oozing out the top and dripping down the front */
+function pouch(c: CanvasRenderingContext2D, s: number, col: string, spill: string) {
+  const w = s * 0.52;
+  const h = s * 0.84;
+  const neckW = w * 0.44;
+  const top = -h / 2 + h * 0.04;
+  const bottom = h / 2;
+  const shoulderY = top + h * 0.16;
+
+  // Stepped-neck pouch silhouette (narrow spout top, angled shoulders, flat body)
   const body = new Path2D();
-  body.roundRect(-w / 2, -h / 2, w, h, s * 0.02);
+  body.moveTo(-neckW / 2, top);
+  body.lineTo(neckW / 2, top);
+  body.lineTo(neckW / 2, shoulderY - h * 0.03);
+  body.quadraticCurveTo(neckW / 2, shoulderY, neckW / 2 + w * 0.12, shoulderY + h * 0.02);
+  body.lineTo(w / 2, shoulderY + h * 0.05);
+  body.lineTo(w / 2, bottom);
+  body.lineTo(-w / 2, bottom);
+  body.lineTo(-w / 2, shoulderY + h * 0.05);
+  body.lineTo(-neckW / 2 - w * 0.12, shoulderY + h * 0.02);
+  body.quadraticCurveTo(-neckW / 2, shoulderY, -neckW / 2, shoulderY - h * 0.03);
+  body.closePath();
+
+  c.save();
   c.clip(body);
-  const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-  g.addColorStop(0, mix(col, "#ffffff", 0.18));
-  g.addColorStop(0.5, col);
-  g.addColorStop(1, mix(col, "#000000", 0.35));
+  const g = c.createLinearGradient(-w / 2, top, w / 2, bottom);
+  g.addColorStop(0, mix(col, "#ffffff", 0.2));
+  g.addColorStop(0.45, col);
+  g.addColorStop(1, mix(col, "#000000", 0.28));
   c.fillStyle = g;
-  c.fillRect(-w / 2, -h / 2, w, h);
-  // Crimped seals, top and bottom
-  c.strokeStyle = "rgba(255,255,255,0.18)";
+  c.fillRect(-w / 2, top, w, h);
+
+  // Side heat-seal crimps
+  c.fillStyle = "rgba(0,0,0,0.12)";
+  c.fillRect(-w / 2, shoulderY, w * 0.08, h);
+  c.fillRect(w / 2 - w * 0.08, shoulderY, w * 0.08, h);
+
+  // Subtle blank label bars (no brand name)
+  const darkPouch = col === "#1f596b" || col === "#c95a2b";
+  c.fillStyle = darkPouch ? "rgba(255,255,255,0.72)" : "rgba(22,19,15,0.58)";
+  c.fillRect(-w * 0.3, top + h * 0.44, w * 0.6, h * 0.045);
+  c.fillStyle = darkPouch ? "rgba(255,255,255,0.42)" : "rgba(22,19,15,0.34)";
+  c.fillRect(-w * 0.24, top + h * 0.53, w * 0.48, h * 0.026);
+  c.fillRect(-w * 0.18, top + h * 0.59, w * 0.36, h * 0.022);
+  // Small outlined flavour box
+  c.strokeStyle = darkPouch ? "rgba(255,255,255,0.45)" : "rgba(22,19,15,0.4)";
   c.lineWidth = 1;
-  for (let x = -w / 2; x <= w / 2; x += w / 18) {
-    for (const y0 of [-h / 2, h / 2 - crimp]) {
-      c.beginPath();
-      c.moveTo(x, y0);
-      c.lineTo(x, y0 + crimp);
-      c.stroke();
-    }
-  }
-  // The metallic band and a few blank lines
-  const m = c.createLinearGradient(-w / 2, 0, w / 2, 0);
-  m.addColorStop(0, mix(band, "#000000", 0.25));
-  m.addColorStop(0.45, mix(band, "#ffffff", 0.35));
-  m.addColorStop(1, mix(band, "#000000", 0.3));
-  c.fillStyle = m;
-  c.fillRect(-w / 2, -h * 0.05, w, h * 0.13);
-  c.fillStyle = "rgba(255,255,255,0.7)";
-  c.fillRect(-w * 0.3, -h * 0.22, w * 0.6, h * 0.035);
-  c.fillRect(-w * 0.2, -h * 0.16, w * 0.4, h * 0.02);
+  c.strokeRect(-w * 0.26, top + h * 0.67, w * 0.52, h * 0.09);
   c.restore();
-  // Tear notch
-  c.globalCompositeOperation = "destination-out";
+
+  // Prominent glossy liquid spill oozing out of the open top rim & dripping down
+  const dripX = neckW * 0.28;
+  const dripEndY = top + h * 0.42;
+  const spillPath = new Path2D();
+  // Pool cresting over the open top spout
+  spillPath.moveTo(-neckW * 0.35, top + 1);
+  spillPath.quadraticCurveTo(0, top - h * 0.08, neckW * 0.52, top - h * 0.03);
+  // Thick stream spilling down the right side of the neck & front of the pouch
+  spillPath.quadraticCurveTo(neckW * 0.62, top + h * 0.06, dripX + w * 0.12, top + h * 0.18);
+  spillPath.quadraticCurveTo(dripX + w * 0.18, dripEndY - h * 0.04, dripX + w * 0.04, dripEndY);
+  // Plump rounded teardrop tip
+  spillPath.quadraticCurveTo(dripX - w * 0.1, dripEndY + h * 0.02, dripX - w * 0.09, dripEndY - h * 0.08);
+  spillPath.quadraticCurveTo(dripX - w * 0.06, top + h * 0.16, neckW * 0.05, top + h * 0.06);
+  spillPath.quadraticCurveTo(-neckW * 0.14, top + h * 0.04, -neckW * 0.35, top + 1);
+  spillPath.closePath();
+
+  const lg = c.createLinearGradient(dripX - w * 0.1, top - h * 0.06, dripX + w * 0.18, dripEndY);
+  lg.addColorStop(0, mix(spill, "#ffffff", 0.32));
+  lg.addColorStop(0.4, spill);
+  lg.addColorStop(1, mix(spill, "#000000", 0.32));
+  c.fillStyle = lg;
+  c.fill(spillPath);
+
+  // Secondary smaller drip on the left of the spout
+  const leftDrip = new Path2D();
+  leftDrip.moveTo(-neckW * 0.22, top + 1);
+  leftDrip.quadraticCurveTo(-neckW * 0.06, top + h * 0.12, -neckW * 0.18, top + h * 0.18);
+  leftDrip.quadraticCurveTo(-neckW * 0.3, top + h * 0.16, -neckW * 0.28, top + h * 0.06);
+  leftDrip.closePath();
+  c.fillStyle = spill;
+  c.fill(leftDrip);
+
+  // Bright glossy specular highlight along the main drip so it reads as wet liquid
+  c.fillStyle = "rgba(255,255,255,0.68)";
   c.beginPath();
-  c.moveTo(w / 2 + 1, -h / 2 + crimp + 2);
-  c.lineTo(w / 2 - w * 0.06, -h / 2 + crimp + 6);
-  c.lineTo(w / 2 + 1, -h / 2 + crimp + 10);
+  c.ellipse(dripX + w * 0.01, top + h * 0.21, w * 0.032, h * 0.085, 0.08, 0, Math.PI * 2);
   c.fill();
-  c.globalCompositeOperation = "source-over";
-  return band;
+  c.beginPath();
+  c.arc(dripX + w * 0.02, dripEndY - h * 0.055, w * 0.028, 0, Math.PI * 2);
+  c.fill();
+
+  // Falling liquid droplet detached below the drip
+  const dropY = dripEndY + h * 0.1;
+  c.fillStyle = lg;
+  c.beginPath();
+  c.moveTo(dripX + w * 0.02, dropY - h * 0.045);
+  c.quadraticCurveTo(dripX + w * 0.09, dropY + h * 0.02, dripX + w * 0.02, dropY + h * 0.045);
+  c.quadraticCurveTo(dripX - w * 0.05, dropY + h * 0.02, dripX + w * 0.02, dropY - h * 0.045);
+  c.fill();
+  c.fillStyle = "rgba(255,255,255,0.65)";
+  c.beginPath();
+  c.arc(dripX + w * 0.005, dropY + h * 0.01, w * 0.016, 0, Math.PI * 2);
+  c.fill();
+
+  return spill;
 }
